@@ -32,6 +32,8 @@ class _NewReportScreenState extends State<NewReportScreen> {
   final _description = TextEditingController();
 
   CapturedPhoto? _photo;
+  bool _cameraDenied = false; // нет доступа к камере
+  bool _submitted = false; // снимок ушёл в обращение — файл не трогаем
   LocationResult? _location;
   CaptureCheck? _check;
   ReportCategory? _category;
@@ -47,6 +49,9 @@ class _NewReportScreenState extends State<NewReportScreen> {
 
   @override
   void dispose() {
+    // Вышли без отправки: снимок больше никому не нужен.
+    final photo = _photo;
+    if (!_submitted && photo != null) deletePhotoFile(photo.path);
     _description.dispose();
     super.dispose();
   }
@@ -71,18 +76,38 @@ class _NewReportScreenState extends State<NewReportScreen> {
     // read: обработчик нажатия.
     final camera = context.read<CameraService>();
     final location = context.read<LocationService>();
+    final lang = Localizations.localeOf(context).languageCode;
 
-    final photo = await camera.takePhoto();
-    if (photo == null || !mounted) return; // пользователь отменил съёмку
+    final shot = await camera.takePhoto();
+    if (!mounted) return;
+    switch (shot.state) {
+      case PhotoState.cancelled:
+        return; // пользователь отменил съёмку
+      case PhotoState.permissionDenied:
+        setState(() => _cameraDenied = true);
+        return;
+      case PhotoState.error:
+        _showSnack(context.l10n.cameraError);
+        return;
+      case PhotoState.ok:
+        break;
+    }
+    final photo = shot.photo!;
+    // Переснять: прежний файл не нужен.
+    final previous = _photo;
+    if (previous != null && previous.path != photo.path) {
+      deletePhotoFile(previous.path);
+    }
 
     setState(() {
+      _cameraDenied = false;
       _photo = photo;
       _location = null;
       _check = null;
       _locating = true;
     });
 
-    final result = await location.getCurrent();
+    final result = await location.getCurrent(languageCode: lang);
     if (!mounted) return;
     setState(() {
       _location = result;
@@ -100,12 +125,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
     final photo = _photo;
     if (photo == null) return;
     final location = context.read<LocationService>();
+    final lang = Localizations.localeOf(context).languageCode;
     setState(() {
       _locating = true;
       _location = null;
       _check = null;
     });
-    final result = await location.getCurrent();
+    final result = await location.getCurrent(languageCode: lang);
     if (!mounted) return;
     setState(() {
       _location = result;
@@ -175,6 +201,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
       isMine: true,
     );
     await mine.add(report);
+    _submitted = true;
     if (!mounted) return;
 
     final l = context.l10n;
@@ -276,6 +303,48 @@ class _NewReportScreenState extends State<NewReportScreen> {
     );
   }
 
+  // Нет доступа к камере: пояснение и переход в настройки.
+  Widget _cameraDeniedBlock() {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('camera_denied_block'),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.no_photography_outlined,
+                color: scheme.onErrorContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.l10n.cameraDenied,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            key: const Key('camera_open_settings_button'),
+            onPressed: () => context.read<CameraService>().openSettings(),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+            child: Text(context.l10n.openSettings),
+          ),
+        ],
+      ),
+    );
+  }
+
   // Шаг 1: кнопка камеры или превью снимка с «Переснять».
   Widget _photoBlock() {
     final photo = _photo;
@@ -285,6 +354,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
+              if (_cameraDenied) _cameraDeniedBlock(),
               const Icon(Icons.photo_camera_outlined, size: 48),
               const SizedBox(height: 8),
               Text(context.l10n.photoOnlyCamera, textAlign: TextAlign.center),
@@ -317,6 +387,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
             ),
           ),
         ),
+        if (_cameraDenied) _cameraDeniedBlock(),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           key: const Key('retake_button'),

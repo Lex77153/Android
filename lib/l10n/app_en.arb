@@ -43,7 +43,9 @@
 
   "greeting": "Hello, {name}",
   "greetingNoName": "Hello!",
-  "homeSubtitle": "Report a problem in Almaty",
+  "homeSubtitle": "Report a problem in {city}",
+  "@homeSubtitle": {"placeholders": {"city": {"type": "String"}}},
+  "homeSubtitleNoCity": "Report a problem in your city",
   "searchHint": "Search by description, address, category",
   "categoriesTitle": "Categories",
   "recentlyFixed": "Recently fixed",
@@ -75,6 +77,8 @@
   "settingsTitle": "Settings",
   "darkTheme": "Dark theme",
   "logout": "Sign out",
+  "logoutConfirmTitle": "Sign out of your account?",
+  "cancel": "Cancel",
 
   "nameLabel": "Name",
   "nameRequired": "Enter your name",
@@ -88,6 +92,8 @@
   "photoOnlyCamera": "Photos can only be taken with the camera — picking from the gallery is not allowed.",
   "takePhoto": "Take a photo",
   "retakePhoto": "Retake",
+  "cameraDenied": "No access to the camera. Allow it in settings.",
+  "cameraError": "Could not take the photo",
   "locationFirstPhoto": "Take a photo first — the location will be detected automatically.",
   "locating": "Detecting location…",
   "addressNotFound": "Address not found",

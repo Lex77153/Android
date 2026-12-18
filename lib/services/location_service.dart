@@ -40,36 +40,73 @@ class LocationResult {
 
 // Интерфейс GPS: в тестах подставляется фейк.
 abstract class LocationService {
-  Future<LocationResult> getCurrent();
+  // languageCode — язык интерфейса: на нём подбирается адрес.
+  Future<LocationResult> getCurrent({String languageCode = 'ru'});
 
   // Открыть настройки геолокации или приложения (кнопка «Открыть настройки»).
   Future<void> openSettings(LocationStatus status);
 }
 
 // Настоящая реализация на geolocator и geocoding.
+// Системные вызовы вынесены в параметры конструктора — для тестов логики.
 class GeoLocationService implements LocationService {
+  final Future<bool> Function() _serviceEnabled;
+  final Future<LocationPermission> Function() _checkPermission;
+  final Future<LocationPermission> Function() _requestPermission;
+  final Future<Position> Function() _fetchPosition;
+  final Future<String?> Function(double lat, double lng, String languageCode)
+  _address;
+  final Duration retryDelay;
+
+  GeoLocationService({
+    Future<bool> Function()? serviceEnabled,
+    Future<LocationPermission> Function()? checkPermission,
+    Future<LocationPermission> Function()? requestPermission,
+    Future<Position> Function()? fetchPosition,
+    Future<String?> Function(double lat, double lng, String languageCode)?
+    address,
+    this.retryDelay = const Duration(seconds: 2),
+  }) : _serviceEnabled = serviceEnabled ?? Geolocator.isLocationServiceEnabled,
+       _checkPermission = checkPermission ?? Geolocator.checkPermission,
+       _requestPermission = requestPermission ?? Geolocator.requestPermission,
+       _fetchPosition = fetchPosition ?? _defaultFetch,
+       _address = address ?? _defaultAddress;
+
+  static Future<Position> _defaultFetch() => Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.high,
+      timeLimit: Duration(seconds: 15),
+    ),
+  );
+
   @override
-  Future<LocationResult> getCurrent() async {
+  Future<LocationResult> getCurrent({String languageCode = 'ru'}) async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
+      if (!await _serviceEnabled()) {
         return const LocationResult.failure(LocationStatus.serviceDisabled);
       }
 
-      var permission = await Geolocator.checkPermission();
+      var permission = await _checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+        permission = await _requestPermission();
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         return const LocationResult.failure(LocationStatus.permissionDenied);
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
+      Position position;
+      try {
+        position = await _fetchPosition();
+      } catch (_) {
+        // Не вышло (таймаут, ошибка): возможно, GPS выключили по пути.
+        if (!await _serviceEnabled()) {
+          return const LocationResult.failure(LocationStatus.serviceDisabled);
+        }
+        // Одна автоматическая повторная попытка.
+        await Future<void>.delayed(retryDelay);
+        position = await _fetchPosition();
+      }
 
       return LocationResult(
         status: LocationStatus.ok,
@@ -77,7 +114,11 @@ class GeoLocationService implements LocationService {
         lng: position.longitude,
         accuracy: position.accuracy,
         isMocked: position.isMocked,
-        address: await _addressFor(position.latitude, position.longitude),
+        address: await _address(
+          position.latitude,
+          position.longitude,
+          languageCode,
+        ),
       );
     } on TimeoutException {
       return const LocationResult.failure(LocationStatus.unavailable);
@@ -86,13 +127,17 @@ class GeoLocationService implements LocationService {
     }
   }
 
-  // Адрес по координатам; не вышло — null (покажем координаты).
-  Future<String?> _addressFor(double lat, double lng) async {
+  // Адрес по координатам на языке интерфейса; не вышло — null (покажем координаты).
+  static Future<String?> _defaultAddress(
+    double lat,
+    double lng,
+    String languageCode,
+  ) async {
     try {
       final places = await Geocoding().placemarkFromCoordinates(
         lat,
         lng,
-        locale: const Locale('ru'),
+        locale: Locale(languageCode),
       );
       if (places.isEmpty) return null;
       final p = places.first;

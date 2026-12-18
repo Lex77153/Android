@@ -1,18 +1,31 @@
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/services/camera_service.dart';
-import 'package:soobshi/services/location_service.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/services/camera_service.dart';
+import 'package:eskert/services/location_service.dart';
 
-// Фейковая камера: возвращает заранее заданный снимок (или null — отмена).
+// Фейковая камера: возвращает заданный результат. photo: null — отмена съёмки;
+// state — любое другое состояние (отказ в доступе, ошибка).
 class FakeCameraService implements CameraService {
   CapturedPhoto? photo;
+  PhotoState? state;
   int calls = 0;
+  int settingsOpened = 0;
 
-  FakeCameraService({this.photo});
+  FakeCameraService({this.photo, this.state});
 
   @override
-  Future<CapturedPhoto?> takePhoto() async {
+  Future<PhotoResult> takePhoto() async {
     calls++;
-    return photo;
+    final s = state;
+    if (s != null && s != PhotoState.ok) return PhotoResult.failure(s);
+    final p = photo;
+    return p == null
+        ? const PhotoResult.failure(PhotoState.cancelled)
+        : PhotoResult.ok(p);
+  }
+
+  @override
+  Future<void> openSettings() async {
+    settingsOpened++;
   }
 }
 
@@ -20,11 +33,15 @@ class FakeCameraService implements CameraService {
 class FakeLocationService implements LocationService {
   LocationResult result;
   LocationStatus? openedSettingsFor;
+  String? lastLanguageCode;
 
   FakeLocationService(this.result);
 
   @override
-  Future<LocationResult> getCurrent() async => result;
+  Future<LocationResult> getCurrent({String languageCode = 'ru'}) async {
+    lastLanguageCode = languageCode;
+    return result;
+  }
 
   @override
   Future<void> openSettings(LocationStatus status) async {

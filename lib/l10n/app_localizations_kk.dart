@@ -166,7 +166,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get greetingNoName => 'Сәлеметсіз бе!';
 
   @override
-  String get homeSubtitle => 'Алматыдағы мәселе туралы хабарлаңыз';
+  String homeSubtitle(String city) {
+    return '$city аумағындағы мәселе туралы хабарлаңыз';
+  }
+
+  @override
+  String get homeSubtitleNoCity => 'Қалаңыздағы мәселе туралы хабарлаңыз';
 
   @override
   String get searchHint => 'Сипаттама, мекенжай, санат бойынша іздеу';
@@ -260,6 +265,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get logout => 'Шығу';
 
   @override
+  String get logoutConfirmTitle => 'Аккаунттан шығасыз ба?';
+
+  @override
+  String get cancel => 'Бас тарту';
+
+  @override
   String get nameLabel => 'Аты-жөні';
 
   @override
@@ -292,6 +303,13 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get retakePhoto => 'Қайта түсіру';
+
+  @override
+  String get cameraDenied =>
+      'Камераға қолжетімділік жоқ. Баптауларда рұқсат беріңіз.';
+
+  @override
+  String get cameraError => 'Суретке түсіру мүмкін болмады';
 
   @override
   String get locationFirstPhoto =>

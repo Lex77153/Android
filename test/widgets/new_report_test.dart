@@ -1,14 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:soobshi/models/citizen_profile.dart';
-import 'package:soobshi/providers/my_reports_provider.dart';
-import 'package:soobshi/providers/profile_provider.dart';
-import 'package:soobshi/screens/edit_profile_screen.dart';
-import 'package:soobshi/screens/main_screen.dart';
-import 'package:soobshi/screens/new_report_screen.dart';
-import 'package:soobshi/services/camera_service.dart';
-import 'package:soobshi/services/location_service.dart';
+import 'package:eskert/models/citizen_profile.dart';
+import 'package:eskert/providers/my_reports_provider.dart';
+import 'package:eskert/providers/profile_provider.dart';
+import 'package:eskert/screens/edit_profile_screen.dart';
+import 'package:eskert/screens/main_screen.dart';
+import 'package:eskert/screens/new_report_screen.dart';
+import 'package:eskert/services/camera_service.dart';
+import 'package:eskert/services/location_service.dart';
 
 import '../fakes.dart';
 import 'test_app.dart';
@@ -233,5 +235,129 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(EditProfileScreen), findsOneWidget);
+  });
+
+  testWidgets('нет доступа к камере: блок и кнопка настроек', (tester) async {
+    final photo = CapturedPhoto(
+      path: 'no_such_file.jpg',
+      takenAt: DateTime.now(),
+    );
+    final env = await pumpApp(
+      tester,
+      camera: FakeCameraService(
+        photo: photo,
+        state: PhotoState.permissionDenied,
+      ),
+    );
+    await openNewReport(tester);
+    expect(find.byKey(const Key('camera_denied_block')), findsNothing);
+    await takePhoto(tester);
+
+    expect(find.byKey(const Key('camera_denied_block')), findsOneWidget);
+    expect(find.textContaining('Нет доступа к камере'), findsOneWidget);
+    expect(find.byKey(const Key('take_photo_button')), findsOneWidget);
+    expect(find.byKey(const Key('location_address')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('camera_open_settings_button')));
+    await tester.pump();
+    expect(env.camera.settingsOpened, 1);
+
+    // Разрешили в настройках — новая съёмка проходит, блок исчезает.
+    env.camera.state = null;
+    await takePhoto(tester);
+    expect(find.byKey(const Key('camera_denied_block')), findsNothing);
+    expect(find.byKey(const Key('location_address')), findsOneWidget);
+  });
+
+  testWidgets('ошибка камеры: SnackBar', (tester) async {
+    await pumpApp(tester, camera: FakeCameraService(state: PhotoState.error));
+    await openNewReport(tester);
+    await takePhoto(tester);
+
+    expect(find.text('Не удалось сделать снимок'), findsOneWidget);
+    expect(find.byKey(const Key('camera_denied_block')), findsNothing);
+    expect(find.byKey(const Key('take_photo_button')), findsOneWidget);
+  });
+
+  testWidgets('адрес запрашивается на языке интерфейса', (tester) async {
+    final env = await pumpApp(tester, prefs: {'locale_daniel': 'kk'});
+    await openNewReport(tester);
+    await takePhoto(tester);
+    expect(env.location.lastLanguageCode, 'kk');
+  });
+
+  group('файлы снимков', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('eskert_shots'));
+    tearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } catch (_) {}
+    });
+
+    File shot(String name) => File('${dir.path}/$name')..writeAsStringSync('x');
+    CapturedPhoto photoOf(File f) =>
+        CapturedPhoto(path: f.path, takenAt: DateTime.now());
+
+    testWidgets('«Переснять» удаляет прежний файл', (tester) async {
+      final first = shot('a.jpg');
+      final second = shot('b.jpg');
+      final env = await pumpApp(
+        tester,
+        camera: FakeCameraService(photo: photoOf(first)),
+      );
+      await openNewReport(tester);
+      await takePhoto(tester);
+
+      env.camera.photo = photoOf(second);
+      await tester.tap(find.byKey(const Key('retake_button')));
+      await tester.pump();
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+
+      expect(first.existsSync(), isFalse);
+      expect(second.existsSync(), isTrue);
+    });
+
+    testWidgets('выход без отправки удаляет снимок', (tester) async {
+      final f = shot('a.jpg');
+      await pumpApp(tester, camera: FakeCameraService(photo: photoOf(f)));
+      await openNewReport(tester);
+      await takePhoto(tester);
+      expect(f.existsSync(), isTrue);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+
+      expect(find.byType(NewReportScreen), findsNothing);
+      expect(f.existsSync(), isFalse);
+    });
+
+    testWidgets('отправленное обращение сохраняет файл', (tester) async {
+      final f = shot('a.jpg');
+      await pumpApp(tester, camera: FakeCameraService(photo: photoOf(f)));
+      await openNewReport(tester);
+      await takePhoto(tester);
+      await fillForm(tester);
+      await tester.ensureVisible(find.byKey(const Key('submit_button')));
+      await tester.tap(find.byKey(const Key('submit_button')));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('dialog_ok')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+
+      expect(find.byType(NewReportScreen), findsNothing);
+      expect(f.existsSync(), isTrue);
+    });
   });
 }

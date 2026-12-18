@@ -43,7 +43,9 @@
 
   "greeting": "Сәлеметсіз бе, {name}",
   "greetingNoName": "Сәлеметсіз бе!",
-  "homeSubtitle": "Алматыдағы мәселе туралы хабарлаңыз",
+  "homeSubtitle": "{city} аумағындағы мәселе туралы хабарлаңыз",
+  "@homeSubtitle": {"placeholders": {"city": {"type": "String"}}},
+  "homeSubtitleNoCity": "Қалаңыздағы мәселе туралы хабарлаңыз",
   "searchHint": "Сипаттама, мекенжай, санат бойынша іздеу",
   "categoriesTitle": "Санаттар",
   "recentlyFixed": "Жуырда жөнделгендер",
@@ -75,6 +77,8 @@
   "settingsTitle": "Баптаулар",
   "darkTheme": "Қараңғы тақырып",
   "logout": "Шығу",
+  "logoutConfirmTitle": "Аккаунттан шығасыз ба?",
+  "cancel": "Бас тарту",
 
   "nameLabel": "Аты-жөні",
   "nameRequired": "Аты-жөніңізді енгізіңіз",
@@ -88,6 +92,8 @@
   "photoOnlyCamera": "Фотоны тек камерамен түсіруге болады — галереядан таңдауға болмайды.",
   "takePhoto": "Суретке түсіру",
   "retakePhoto": "Қайта түсіру",
+  "cameraDenied": "Камераға қолжетімділік жоқ. Баптауларда рұқсат беріңіз.",
+  "cameraError": "Суретке түсіру мүмкін болмады",
   "locationFirstPhoto": "Алдымен суретке түсіріңіз — орналасқан жер өздігінен анықталады.",
   "locating": "Орналасқан жер анықталуда…",
   "addressNotFound": "Мекенжай табылмады",

@@ -165,7 +165,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get greetingNoName => 'Hello!';
 
   @override
-  String get homeSubtitle => 'Report a problem in Almaty';
+  String homeSubtitle(String city) {
+    return 'Report a problem in $city';
+  }
+
+  @override
+  String get homeSubtitleNoCity => 'Report a problem in your city';
 
   @override
   String get searchHint => 'Search by description, address, category';
@@ -259,6 +264,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Sign out';
 
   @override
+  String get logoutConfirmTitle => 'Sign out of your account?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
   String get nameLabel => 'Name';
 
   @override
@@ -291,6 +302,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retakePhoto => 'Retake';
+
+  @override
+  String get cameraDenied => 'No access to the camera. Allow it in settings.';
+
+  @override
+  String get cameraError => 'Could not take the photo';
 
   @override
   String get locationFirstPhoto =>

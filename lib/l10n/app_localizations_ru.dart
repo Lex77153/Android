@@ -177,7 +177,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get greetingNoName => 'Здравствуйте!';
 
   @override
-  String get homeSubtitle => 'Сообщите о проблеме в Алматы';
+  String homeSubtitle(String city) {
+    return 'Сообщите о проблеме в $city';
+  }
+
+  @override
+  String get homeSubtitleNoCity => 'Сообщите о проблеме в вашем городе';
 
   @override
   String get searchHint => 'Поиск по описанию, адресу, категории';
@@ -270,6 +275,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logout => 'Выйти';
 
   @override
+  String get logoutConfirmTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
   String get nameLabel => 'Имя';
 
   @override
@@ -302,6 +313,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retakePhoto => 'Переснять';
+
+  @override
+  String get cameraDenied =>
+      'Нет доступа к камере. Разрешите его в настройках.';
+
+  @override
+  String get cameraError => 'Не удалось сделать снимок';
 
   @override
   String get locationFirstPhoto =>

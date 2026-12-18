@@ -313,8 +313,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Сообщите о проблеме в Алматы'**
-  String get homeSubtitle;
+  /// **'Сообщите о проблеме в {city}'**
+  String homeSubtitle(String city);
+
+  /// No description provided for @homeSubtitleNoCity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщите о проблеме в вашем городе'**
+  String get homeSubtitleNoCity;
 
   /// No description provided for @searchHint.
   ///
@@ -484,6 +490,18 @@ abstract class AppLocalizations {
   /// **'Выйти'**
   String get logout;
 
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get cancel;
+
   /// No description provided for @nameLabel.
   ///
   /// In ru, this message translates to:
@@ -549,6 +567,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Переснять'**
   String get retakePhoto;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите его в настройках.'**
+  String get cameraDenied;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сделать снимок'**
+  String get cameraError;
 
   /// No description provided for @locationFirstPhoto.
   ///
