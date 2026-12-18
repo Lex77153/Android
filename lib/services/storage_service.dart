@@ -15,6 +15,8 @@ class StorageService {
   static const String supportedKey = 'supported';
   static const String profileKey = 'profile';
   static const String localeKey = 'locale';
+  // Общий для всех аккаунтов: версия, для которой уже показали «Что нового».
+  static const String lastSeenVersionKey = 'last_seen_version';
 
   final SharedPreferences _prefs;
 
@@ -121,5 +123,18 @@ class StorageService {
       _key(profileKey, userId),
       jsonEncode(profile.toJson()),
     );
+  }
+
+  // null — приложение запущено впервые (после установки).
+  String? loadLastSeenVersion() {
+    try {
+      return _prefs.getString(lastSeenVersionKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLastSeenVersion(String version) async {
+    await _prefs.setString(lastSeenVersionKey, version);
   }
 }

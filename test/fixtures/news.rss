@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tengrinews.kz</title>
+    <link>https://tengrinews.kz</link>
+    <description>Последние новости</description>
+    <language>ru</language>
+    <item>
+      <title>Первая тестовая новость &amp; ещё кое-что</title>
+      <link>https://tengrinews.kz/kazakhstan_news/pervaya-novost-1/</link>
+      <description><![CDATA[<p>В Астане &laquo;открыли&raquo; <b>новый</b> мост.&nbsp;Движение запустят в декабре.</p>]]></description>
+      <pubDate>Fri, 18 Dec 2026 21:49:25 +0500</pubDate>
+      <media:content url="https://tengrinews.kz/userdata/news/photo1.jpg" type="image/jpeg" medium="image"/>
+    </item>
+    <item>
+      <title>Вторая тестовая новость без картинки</title>
+      <link>https://tengrinews.kz/kazakhstan_news/vtoraya-novost-2/</link>
+      <description>Короткий анонс без разметки.</description>
+      <pubDate>Fri, 18 Dec 2026 20:05:00 +0500</pubDate>
+    </item>
+    <item>
+      <title>Третья новость с вложением</title>
+      <link>https://tengrinews.kz/kazakhstan_news/tretya-novost-3/</link>
+      <description>&lt;div&gt;Анонс с экранированным HTML&lt;/div&gt; и числом &amp;#8470;5.</description>
+      <pubDate>Fri, 18 Dec 2026 15:30:10 GMT</pubDate>
+      <enclosure url="https://tengrinews.kz/userdata/news/photo3.jpg" type="image/jpeg" length="0"/>
+    </item>
+    <item>
+      <title>Четвёртая новость</title>
+      <link>https://tengrinews.kz/kazakhstan_news/chetvyortaya-novost-4/</link>
+      <description></description>
+      <pubDate>Thu, 17 Dec 2026 09:00:00 +0500</pubDate>
+    </item>
+  </channel>
+</rss>

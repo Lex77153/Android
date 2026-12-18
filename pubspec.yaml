@@ -1,7 +1,7 @@
 name: soobshi
 description: "Сообщи — приложение для обращений граждан о проблемах городской среды."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.4.0+4
 
 environment:
   sdk: ^3.13.3
@@ -21,6 +21,9 @@ dependencies:
   path_provider: ^2.1.7
   provider: ^6.1.6
   shared_preferences: ^2.5.6
+  xml: ^7.1.0
+  url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +40,7 @@ flutter:
 
   assets:
     - assets/icon/app_icon.png
+    - assets/changelog.json
 
   fonts:
     # Manrope - единственный шрифт приложения (один переменный файл с осью wght).
