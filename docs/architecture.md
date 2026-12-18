@@ -25,7 +25,7 @@ lib/
 │   ├── changelog_service.dart #   assets/changelog.json, AppInfo (версия)
 │   ├── whats_new.dart         #   показывать ли «Что нового» после обновления
 │   ├── version_utils.dart     #   сравнение версий по числам
-│   ├── storage_service.dart   #   SharedPreferences (диск): тема, язык, данные аккаунта
+│   ├── storage_service.dart   #   SharedPreferences (диск): тема, язык, данные аккаунта, кэш ответов
 │   ├── auth_service.dart      #   демо-аккаунты, проверка номера и пароля
 │   ├── phone_utils.dart       #   нормализация номера: 8707… -> 77077777777
 │   ├── camera_service.dart    #   камера (только съёмка)
@@ -57,7 +57,7 @@ lib/
     ├── report_photo.dart (Hero), status_badge.dart, status_timeline.dart, deadline_bar.dart
     ├── app_map.dart (мини-карта в обращении), news_card.dart, changelog_view.dart, whats_new_sheet.dart
     ├── phone_formatter.dart (маска), section_header.dart, language_sheet.dart (выбор языка)
-    └── formatters.dart, layout.dart, empty_view.dart, error_view.dart
+    └── formatters.dart, layout.dart, empty_view.dart, error_view.dart, offline_banner.dart (плашка «нет интернета»)
 ```
 
 Правило одной фразой: **модели** описывают данные, **сервисы** достают и сохраняют их (и общаются с камерой и GPS), **провайдеры** хранят состояние и сообщают экранам об изменениях, **экраны** собираются из **виджетов**.
@@ -125,6 +125,22 @@ stateDiagram-v2
 ```
 
 `ApiService` превращает любую ошибку в `ApiException` с кодом (`ApiError.noInternet`, `timeout`, `badFormat`, `server` + код ответа), `ReportsProvider` ставит статус `error`, экран переводит код в текст через l10n и показывает `ErrorView` с кнопкой «Повторить». Приложение не падает. Если лента уже загружена, а обновление не удалось, список остаётся на экране: Pull-to-Refresh не стирает данные.
+
+### Кэш: работа без интернета
+
+После каждой удачной загрузки `ReportsProvider` и `NewsProvider` сохраняют **сырой ответ** сервера (JSON ленты; RSS по каждому языку отдельно) вместе со временем в SharedPreferences через `StorageService.saveCache` (ключи `cache_reports`, `cache_news_<язык>`). Хранить именно сырой текст удобно: при чтении кэша работает тот же разбор (`ApiService.parse`, `NewsService.parse`), что и для ответа сервера, а для ленты время разбора берётся равным времени сохранения, чтобы «возраст» обращений не сдвигался.
+
+```mermaid
+stateDiagram-v2
+    [*] --> loading
+    loading --> success: ответ получен (кэш обновлён)
+    loading --> cached: сети нет, кэш есть
+    loading --> error: сети нет, кэша нет
+    cached --> success: «Повторить» / Pull-to-Refresh удался
+    error --> loading: «Повторить»
+```
+
+Состояние `cached` — это тот же `LoadStatus.success`, но с `offlineSince` (время сохранённых данных); по нему экран показывает `OfflineBanner` («Нет интернета · показаны данные от 18.12 21:40» и кнопка «Повторить»). Если список уже был на экране, а обновление не удалось, он остаётся, и плашка показывается тоже. Повреждённый кэш считается отсутствием кэша. Кэш общий для всех аккаунтов (это публичные данные), поэтому ключи без id пользователя.
 
 ## 5. Новое обращение и защита от фейков
 
@@ -222,7 +238,7 @@ flowchart LR
 | 13а | Три языка: ARB + `gen_l10n` | [l10n.yaml](../l10n.yaml), [lib/l10n/app_ru.arb](../lib/l10n/app_ru.arb) (шаблон), `app_kk.arb`, `app_en.arb`; плюралы — [app_ru.arb:24](../lib/l10n/app_ru.arb) |
 | 13б | Смена языка без перезапуска | [locale_provider.dart:52](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:103](../lib/app.dart) и [app.dart:127](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:97](../lib/services/storage_service.dart) (язык на диске) |
 | 13в | Сервисы без готовых текстов | коды `ApiError` ([api_service.dart:11](../lib/services/api_service.dart)) и `CaptureProblem`; перевод кодов — [l10n.dart:41](../lib/l10n/l10n.dart), [l10n.dart:51](../lib/l10n/l10n.dart) |
-| 14 | Тесты | папка `test/` (209 тестов), запуск `flutter analyze` и `flutter test` |
+| 14 | Тесты | папка `test/` (251 тест), запуск `flutter analyze` и `flutter test` |
 | 15 | README и документация | [README.md](../README.md), этот файл |
 | — | Только камера (защита от фейков) | [camera_service.dart:28](../lib/services/camera_service.dart) |
 | — | Проверки: подмена, точность, возраст снимка | [capture_validator.dart:44](../lib/services/capture_validator.dart) (`isMocked`), [capture_validator.dart:47](../lib/services/capture_validator.dart) (точность), [capture_validator.dart:55](../lib/services/capture_validator.dart) (возраст снимка) |
@@ -289,3 +305,16 @@ flowchart LR
 
 **Почему вкладку «Карта» убрали, а карта в обращении осталась?**
 Отдельная карта города нужна была мало, а место конкретной проблемы на экране обращения по-прежнему полезно: там остаётся мини-карта OpenStreetMap (`AppMap` только для неё), поэтому пакеты `flutter_map` и `latlong2` остались.
+
+## 11. Доступность, крупный шрифт и ограничения демо
+
+**Крупный шрифт и альбомная ориентация.** Вёрстка не зависит от фиксированной высоты под текст: ряд категорий — горизонтальная прокрутка с плитками по высоте текста, у карусели «Недавно исправлено» высота растёт с масштабом шрифта, вкладки «Активные / Исправленные» и сегменты «Новости / Что нового» переносят подпись и растут, а нижнее меню ограничивает масштаб текста до 1.3 и уменьшает подпись через `FittedBox`. Тесты `test/widgets/large_font_test.dart` прогоняют главные экраны при `TextScaler` 1.6 на 360×780 и в альбомной 780×360; любой overflow превращается в ошибку теста.
+
+**Экранный диктор.** `Semantics`/`tooltip` добавлены там, где смысл несёт иконка или цвет: кнопка «Сообщить», показ пароля, фото обращения, миниатюра новости, бейдж статуса («Статус: Принято»), значок на «Мои» («Мои, Активных обращений: N»), плитки категорий («выбрана / не выбрана»). Строки лежат в ARB, а не в коде (`test/widgets/semantics_test.dart`).
+
+**Ограничения демо.**
+- Обращения не отправляются на сервер: настоящего API нет, свои обращения хранятся на телефоне, лента города читается из статического JSON.
+- Статусы своих обращений — имитация по времени (`status_simulator.dart`).
+- Проверка возраста снимка использует часы телефона, поэтому их перевод обманет проверку; фото экрана камерой отличить нельзя. Настоящая проверка возможна только на сервере.
+- Сборка release подписана отладочным ключом (`signingConfig` = debug): для магазина нужен свой keystore.
+- Кэш только для чтения: без сети данные не обновить.
