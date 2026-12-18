@@ -8,16 +8,20 @@
 lib/
 ├── main.dart                  # запуск: читаем диск, потом runApp()
 ├── app.dart                   # экран входа или приложение вошедшего аккаунта
+├── l10n/                     # ПЕРЕВОДЫ: ARB-файлы и сгенерированный AppLocalizations
+│   ├── app_ru.arb, app_kk.arb, app_en.arb  #   тексты (ru — шаблон)
+│   ├── app_localizations*.dart #   сгенерировано gen_l10n
+│   └── l10n.dart              #   context.l10n, подписи enum-ов, тексты ошибок
 ├── theme/app_theme.dart       # цвета, шрифты, стили (светлая и тёмная тема)
 ├── models/                    # ДАННЫЕ: как выглядит объект
 │   ├── report.dart            #   обращение, категория, статус, срок; fromJson / toJson
 │   ├── citizen_profile.dart   #   профиль гражданина
-│   └── account.dart           #   аккаунт: номер телефона, пароль, тема
+│   └── account.dart           #   аккаунт: номер телефона, пароль, имя, тема
 ├── services/                  # ВНЕШНИЙ МИР: сеть, диск, камера, GPS
 │   ├── api_service.dart       #   HTTP GET + понятные ошибки
-│   ├── storage_service.dart   #   SharedPreferences (диск)
+│   ├── storage_service.dart   #   SharedPreferences (диск): тема, язык, данные аккаунта
 │   ├── auth_service.dart      #   демо-аккаунты, проверка номера и пароля
-│   ├── phone_utils.dart       #   нормализация номера: 8701… -> 77011234567
+│   ├── phone_utils.dart       #   нормализация номера: 8707… -> 77077777777
 │   ├── camera_service.dart    #   камера (только съёмка)
 │   ├── location_service.dart  #   GPS и адрес по координатам
 │   ├── capture_validator.dart #   проверки на фейки (чистые функции)
@@ -28,6 +32,7 @@ lib/
 │   ├── my_reports_provider.dart  # свои обращения, статусы, число активных
 │   ├── supports_provider.dart    # поддержанные обращения
 │   ├── profile_provider.dart     # профиль
+│   ├── locale_provider.dart      # язык интерфейса
 │   └── theme_provider.dart       # тема
 ├── screens/                   # ЭКРАНЫ
 │   ├── login_screen.dart          # вход
@@ -42,7 +47,7 @@ lib/
 └── widgets/                   # ДЕТАЛИ ЭКРАНОВ, которые повторяются
     ├── report_card.dart, featured_card.dart, category_tile.dart
     ├── report_photo.dart (Hero), status_badge.dart, status_timeline.dart, deadline_bar.dart
-    ├── app_map.dart, phone_formatter.dart (маска), section_header.dart
+    ├── app_map.dart, phone_formatter.dart (маска), section_header.dart, language_sheet.dart (выбор языка)
     └── formatters.dart, layout.dart, empty_view.dart, error_view.dart
 ```
 
@@ -55,7 +60,7 @@ flowchart TD
     S["Экраны (screens/)<br/>watch в build, read в нажатиях"]
     S --> AP["AuthProvider<br/>кто вошёл"]
     S --> RP["ReportsProvider<br/>лента, поиск, фильтры"]
-    S --> UP["MyReportsProvider, SupportsProvider,<br/>ProfileProvider, ThemeProvider —<br/>свои у аккаунта"]
+    S --> UP["MyReportsProvider, SupportsProvider,<br/>ProfileProvider, ThemeProvider,<br/>LocaleProvider — свои у аккаунта"]
     S --> CS["CameraService, LocationService<br/>+ CaptureValidator"]
     AP --> AS["AuthService<br/>демо-аккаунты"]
     AP --> ST["StorageService<br/>SharedPreferences"]
@@ -89,12 +94,12 @@ sequenceDiagram
         U->>A: номер телефона и пароль верны (login)
     end
     A->>P: MultiProvider(key: ValueKey(account.id))
-    P->>St: тема, профиль, поддержанные, свои обращения
+    P->>St: тема, язык, профиль, поддержанные, свои обращения
     P->>P: ReportsProvider.load() — запрос ленты
     A->>U: MainScreen: Лента · Карта · Сообщить · Мои · Профиль
 ```
 
-Тема читается с диска **до первого кадра**, поэтому тёмная тема не «мигает» светлой при запуске.
+Тема и язык читаются с диска **до первого кадра**, поэтому тёмная тема не «мигает» светлой, а интерфейс сразу на нужном языке.
 
 ## 4. Лента: три состояния
 
@@ -107,7 +112,7 @@ stateDiagram-v2
     success --> success: Pull-to-Refresh (список остаётся на экране)
 ```
 
-`ApiService` превращает любую ошибку в понятный текст (`ApiException`), `ReportsProvider` ставит статус `error`, экран показывает `ErrorView` с кнопкой «Повторить». Приложение не падает. Если лента уже загружена, а обновление не удалось, список остаётся на экране: Pull-to-Refresh не стирает данные.
+`ApiService` превращает любую ошибку в `ApiException` с кодом (`ApiError.noInternet`, `timeout`, `badFormat`, `server` + код ответа), `ReportsProvider` ставит статус `error`, экран переводит код в текст через l10n и показывает `ErrorView` с кнопкой «Повторить». Приложение не падает. Если лента уже загружена, а обновление не удалось, список остаётся на экране: Pull-to-Refresh не стирает данные.
 
 ## 5. Новое обращение и защита от фейков
 
@@ -129,7 +134,7 @@ flowchart TD
     I --> J["Диалог «Обращение №… принято, срок до …»<br/>и переход на вкладку «Мои»"]
 ```
 
-Проверки лежат в `CaptureValidator` и написаны как чистые функции (на вход данные, на выход результат), поэтому каждый отказ покрыт тестом без настоящих камеры и GPS.
+Проверки лежат в `CaptureValidator` и написаны как чистые функции (на вход данные, на выход результат с кодом `CaptureProblem`, текст подбирает экран), поэтому каждый отказ покрыт тестом без настоящих камеры и GPS.
 
 ## 6. Как меняются статусы своих обращений
 
@@ -147,45 +152,71 @@ flowchart TD
 
 ## 7. Аккаунты: почему данные не смешиваются
 
-| Что | Даниэл | Алмазбек |
+| Что | Мейрам Даниял | Алмасбек Балтабай |
 |---|---|---|
-| Вход (телефон / пароль) | `+7 (701) 123-45-67` / `123` | `+7 (702) 765-43-21` / `456` |
+| Вход (телефон / пароль) | `+7 (707) 777-77-77` / `123` | `+7 (701) 234-56-78` / `456` |
+| Имя в приветствии (`firstName`) | Даниял | Алмасбек |
 | Внутренний ключ (`id`) | `daniel` | `almazbek` |
 | Свои обращения на диске | `my_reports_daniel` | `my_reports_almazbek` |
 | Поддержанные на диске | `supported_daniel` | `supported_almazbek` |
 | Тема на диске | `dark_mode_daniel` | `dark_mode_almazbek` |
 | Профиль на диске | `profile_daniel` | `profile_almazbek` |
+| Язык на диске | `locale_daniel` | `locale_almazbek` |
 
-В `app.dart` провайдеры аккаунта создаются внутри `MultiProvider` с `key: ValueKey(account.id)`. Вошёл другой аккаунт → ключ другой → Flutter создаёт провайдеры заново, и они читают с диска ключи уже этого аккаунта. Общий ключ только один: `current_user` (кто сейчас вошёл).
+В `app.dart` провайдеры аккаунта создаются внутри `MultiProvider` с `key: ValueKey(account.id)`. Вошёл другой аккаунт → ключ другой → Flutter создаёт провайдеры заново, и они читают с диска ключи уже этого аккаунта. Общих ключей два: `current_user` (кто сейчас вошёл) и `locale_guest` (язык экрана входа, когда никто не вошёл).
 
-## 8. Где в коде каждый критерий
+## 8. Локализация: қазақша · русский · English
+
+```mermaid
+flowchart LR
+    ARB["lib/l10n/*.arb<br/>app_ru (шаблон), app_kk, app_en"] -->|"flutter gen-l10n"| GEN["AppLocalizations<br/>(сгенерированный класс)"]
+    GEN --> EXT["context.l10n<br/>(l10n/l10n.dart)"]
+    EXT --> UI["Экраны и виджеты:<br/>только ключи, без русских строк"]
+    SH["Нижний лист выбора языка<br/>(профиль, экран входа)"] -->|"setLocale()"| LP["LocaleProvider"]
+    LP -->|"locale_‹id› / locale_guest"| ST[("SharedPreferences")]
+    LP -->|"watch в _AccountApp / _GuestApp"| MA["MaterialApp(locale: …)"]
+    MA -->|"пересборка"| UI
+    SV["ApiService, CaptureValidator"] -.->|"коды ApiError, CaptureProblem"| EXT
+```
+
+- **ARB-файлы** — единственное место с текстами. Ключи одинаковые во всех трёх (это проверяет тест `test/l10n/arb_test.dart`), у сообщений с параметрами совпадают и сами `{параметры}`.
+- **Плюралы ICU.** «осталось N дней»: у русского формы one / few / many / other (1 день, 2 дня, 5 дней), у казахского и английского one / other. Склонение делает `gen_l10n`, в коде `l.daysLeftLower(count)`.
+- **Сервисы не знают про язык.** `ApiException` несёт `ApiError`, `CaptureCheck` — `CaptureProblem`; расширения `ApiExceptionL10n` и `CaptureProblemL10n` в `lib/l10n/l10n.dart` превращают код в текст. Подписи категорий и статусов — тоже расширения (`ReportCategoryL10n`, `DisplayStatusL10n`), а в самих enum только иконки.
+- **Даты** форматирует `intl` (`DateFormat.yMd(locale)`), локаль берётся из `context.l10n.localeName`.
+- **Что не переводится:** тексты и адреса обращений, имена и города — это данные пользователей, как в настоящих сервисах.
+- **Казахский перевод** — литературный, кириллицей; его желательно вычитать носителю языка.
+
+## 9. Где в коде каждый критерий
 
 | № | Критерий | Где смотреть |
 |---|---|---|
 | 1 | Папки models / providers / screens / widgets / services / theme | `lib/` (дерево выше) |
-| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:18](../lib/widgets/report_card.dart), [main_screen.dart:41](../lib/screens/main_screen.dart), [profile_screen.dart:120](../lib/screens/profile_screen.dart) |
+| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:19](../lib/widgets/report_card.dart), [main_screen.dart:42](../lib/screens/main_screen.dart), [profile_screen.dart:125](../lib/screens/profile_screen.dart) |
 | 3 | Hero-анимация (фото обращения) | [report_photo.dart:38](../lib/widgets/report_photo.dart) |
-| 4 | Карусель на `PageView` | [home_screen.dart:262](../lib/screens/home_screen.dart) |
-| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:46](../lib/screens/home_screen.dart) |
-| 6 | Provider + `ChangeNotifier` | [main.dart:20](../lib/main.dart), [app.dart:38](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart) и остальные в `providers/` |
-| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:25](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:48](../lib/screens/home_screen.dart), [home_screen.dart:87](../lib/screens/home_screen.dart) (read) |
-| 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:168](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:51](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
-| 8 | HTTP GET с таймаутом 10 с | [api_service.dart:38](../lib/services/api_service.dart) |
-| 8 | `(json['lat'] as num).toDouble()` | [report.dart:169](../lib/models/report.dart) |
-| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:73–91](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
-| 9 | Понятные ошибки сети | [api_service.dart:40–68](../lib/services/api_service.dart) (код ≠ 200, `SocketException`, `ClientException`, `TimeoutException`, `FormatException`, `TypeError`) |
-| 10 | Тема читается до `runApp()` | [main.dart:15](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:11–12](../lib/providers/theme_provider.dart) |
-| 11 | `jsonEncode` на диск | [storage_service.dart:70](../lib/services/storage_service.dart) (обращения), [storage_service.dart:88](../lib/services/storage_service.dart) (поддержанные), [storage_service.dart:107](../lib/services/storage_service.dart) (профиль) |
-| 11 | Ключи у каждого аккаунта свои | [storage_service.dart:29](../lib/services/storage_service.dart), [app.dart:39](../lib/app.dart) |
-| 12 | Поиск с debounce 400 мс | [reports_provider.dart:80](../lib/providers/reports_provider.dart) |
+| 4 | Карусель на `PageView` | [home_screen.dart:264](../lib/screens/home_screen.dart) |
+| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:50](../lib/screens/home_screen.dart) |
+| 6 | Provider + `ChangeNotifier` | [main.dart:20](../lib/main.dart), [app.dart:50](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart) и остальные в `providers/` |
+| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:26](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:52](../lib/screens/home_screen.dart), [home_screen.dart:91](../lib/screens/home_screen.dart) (read) |
+| 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:169](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:52](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
+| 8 | HTTP GET с таймаутом 10 с | [api_service.dart:44](../lib/services/api_service.dart) |
+| 8 | `(json['lat'] as num).toDouble()` | [report.dart:163](../lib/models/report.dart) |
+| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:77–95](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
+| 9 | Понятные ошибки сети | [api_service.dart:46–76](../lib/services/api_service.dart) (код ≠ 200, `SocketException`, `ClientException`, `TimeoutException`, `FormatException`, `TypeError`) |
+| 10 | Тема читается до `runApp()` | [main.dart:15](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:12](../lib/providers/theme_provider.dart) |
+| 11 | `jsonEncode` на диск | [storage_service.dart:71](../lib/services/storage_service.dart) (обращения), [storage_service.dart:89](../lib/services/storage_service.dart) (поддержанные), [storage_service.dart:122](../lib/services/storage_service.dart) (профиль) |
+| 11 | Ключи у каждого аккаунта свои | [storage_service.dart:30](../lib/services/storage_service.dart), [app.dart:51](../lib/app.dart) |
+| 12 | Поиск с debounce 400 мс | [reports_provider.dart:87](../lib/providers/reports_provider.dart) |
 | 13 | Иконка и экран загрузки | `assets/icon/`, настройки в конце [pubspec.yaml](../pubspec.yaml), рисует [tool/generate_icon.dart](../tool/generate_icon.dart) |
+| 13а | Три языка: ARB + `gen_l10n` | [l10n.yaml](../l10n.yaml), [lib/l10n/app_ru.arb](../lib/l10n/app_ru.arb) (шаблон), `app_kk.arb`, `app_en.arb`; плюралы — [app_ru.arb:24](../lib/l10n/app_ru.arb) |
+| 13б | Смена языка без перезапуска | [locale_provider.dart:39](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:97](../lib/app.dart) и [app.dart:121](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:95](../lib/services/storage_service.dart) (язык на диске) |
+| 13в | Сервисы без готовых текстов | коды `ApiError` ([api_service.dart:11](../lib/services/api_service.dart)) и `CaptureProblem`; перевод кодов — [l10n.dart:41](../lib/l10n/l10n.dart), [l10n.dart:51](../lib/l10n/l10n.dart) |
 | 14 | Тесты | папка `test/`, запуск `flutter analyze` и `flutter test` |
 | 15 | README и документация | [README.md](../README.md), этот файл |
 | — | Только камера (защита от фейков) | [camera_service.dart:28](../lib/services/camera_service.dart) |
-| — | Проверки: подмена, точность, возраст снимка | [capture_validator.dart:52](../lib/services/capture_validator.dart) (`isMocked`), [capture_validator.dart:58](../lib/services/capture_validator.dart) (точность), [capture_validator.dart:68](../lib/services/capture_validator.dart) (возраст снимка) |
+| — | Проверки: подмена, точность, возраст снимка | [capture_validator.dart:44](../lib/services/capture_validator.dart) (`isMocked`), [capture_validator.dart:47](../lib/services/capture_validator.dart) (точность), [capture_validator.dart:55](../lib/services/capture_validator.dart) (возраст снимка) |
 | — | Имитация статусов, `kDemoMode` | [status_simulator.dart:6](../lib/services/status_simulator.dart) |
 
-## 9. Вопросы, которые могут задать
+## 10. Вопросы, которые могут задать
 
 **Чем `context.watch` отличается от `context.read`?**
 `watch` подписывает виджет на изменения: когда провайдер вызовет `notifyListeners()`, виджет перестроится. Поэтому он в `build`. `read` просто берёт провайдер один раз, без подписки — для нажатий, где нужно только вызвать метод.
@@ -215,7 +246,7 @@ flowchart TD
 В `main()` мы ждём `StorageService.create()` до `runApp()`. `ThemeProvider` читает значение синхронно из уже готового хранилища, и первый кадр сразу рисуется в нужной теме.
 
 **Что будет без интернета?**
-`ApiService` ловит `SocketException` и выдаёт «Нет подключения к интернету». Провайдер ставит статус `error`, экран показывает кнопку «Повторить». Падения нет. Свои обращения лежат на телефоне, поэтому они остаются. Если лента уже была загружена, при неудачном обновлении она остаётся на экране.
+`ApiService` ловит `SocketException` и выдаёт код `ApiError.noInternet` (на экране — «Нет подключения к интернету», на казахском и английском свой текст). Провайдер ставит статус `error`, экран показывает кнопку «Повторить». Падения нет. Свои обращения лежат на телефоне, поэтому они остаются. Если лента уже была загружена, при неудачном обновлении она остаётся на экране.
 
 **Как значок на вкладке «Мои» обновляется сразу?**
 `MainScreen` в `build` делает `context.watch<MyReportsProvider>().activeCount`. Когда `add()` добавляет обращение (или таймер меняет статус на «Исправлено»), провайдер вызывает `notifyListeners()`, `MainScreen` перестраивается и `Badge` показывает новое число без перезапуска.
@@ -224,7 +255,10 @@ flowchart TD
 Это демо-версия. В настоящем приложении номер и пароль проверял бы сервер (с кодом из SMS), а пароль не хранился бы открытым текстом.
 
 **Как работает Kill App & Restart?**
-Каждое изменение темы, своих обращений, поддержанных и профиля сразу записывается в SharedPreferences (`jsonEncode`). При следующем запуске провайдеры читают эти значения в конструкторе. Статусы своих обращений при этом пересчитываются по времени.
+Каждое изменение темы, языка, своих обращений, поддержанных и профиля сразу записывается в SharedPreferences (`jsonEncode`). При следующем запуске провайдеры читают эти значения в конструкторе. Статусы своих обращений при этом пересчитываются по времени.
+
+**Как устроена смена языка?**
+Тексты лежат в трёх ARB-файлах (`lib/l10n/app_ru.arb` — шаблон, `app_kk.arb`, `app_en.arb`), из них `flutter gen-l10n` создаёт класс `AppLocalizations`; в коде тексты берутся как `context.l10n.ключ`. Выбранный язык хранит `LocaleProvider` (свой у каждого аккаунта: `locale_daniel`, `locale_almazbek`; на экране входа — общий `locale_guest`). В профиле «Настройки → Язык» открывает нижний лист с тремя вариантами (названия всегда на своём языке: «Қазақша», «Русский», «English»); выбор вызывает `setLocale()`: язык записывается в SharedPreferences и `notifyListeners()`. `MaterialApp` в `app.dart` делает `watch` на `LocaleProvider` и получает новый `locale`, поэтому весь интерфейс перестраивается сразу, без перезапуска. При запуске язык читается с диска до `runApp()`, как тема. Склонение дней («1 день, 2 дня, 5 дней») делают плюралы ICU прямо в ARB, даты — `intl`. Сервисы возвращают коды ошибок, а не готовые тексты, чтобы язык выбирал только интерфейс.
 
 **Что такое `IndexedStack` в нижнем меню?**
 Он держит все вкладки живыми и показывает одну. Поэтому при переключении не сбрасываются прокрутка и введённый текст.
@@ -233,4 +267,4 @@ flowchart TD
 Цвет нельзя делать единственным признаком: люди с нарушением цветовосприятия путают красный, оранжевый и зелёный, а цветной фон карточки ещё и «сливается» с самим статусом. Поэтому статус всегда показан бейджем на белой части карточки: светлый фон цвета статуса, тёмный текст того же оттенка (контраст не меньше 4.5:1) и иконка, своя у каждого статуса (письмо, каска, галочка, восклицательный знак). Статус понятен по слову и по иконке даже в чёрно-белом режиме. Все цвета и иконки лежат в одном месте, в перечислении `DisplayStatus` (`lib/models/report.dart`), виджеты своих цветов не заводят. «Просрочено» — не статус сервера, а вычисляется: не исправлено и прошло больше 7 дней.
 
 **Зачем нормализовать номер телефона?**
-Один и тот же номер люди пишут по-разному: `+77011234567`, `87011234567`, `7011234567`, `+7 (701) 123-45-67`. Сравнивать такие строки напрямую нельзя. `normalizePhone` (`lib/services/phone_utils.dart`) убирает пробелы, скобки и дефисы, заменяет ведущую 8 на 7 и всегда возвращает 11 цифр вида `77011234567`; если это не мобильный номер Казахстана (`+7 7XX`), возвращает `null` и экран входа показывает подсказку о формате. Аккаунты хранят номер уже в нормализованном виде, поэтому проверка входа сводится к сравнению двух одинаковых строк. Маска в поле (`PhoneInputFormatter`) делает ввод удобнее, но проверка не зависит от неё: нормализуется и вставленный из буфера номер.
+Один и тот же номер люди пишут по-разному: `+77077777777`, `87077777777`, `7077777777`, `+7 (707) 777-77-77`. Сравнивать такие строки напрямую нельзя. `normalizePhone` (`lib/services/phone_utils.dart`) убирает пробелы, скобки и дефисы, заменяет ведущую 8 на 7 и всегда возвращает 11 цифр вида `77077777777`; если это не мобильный номер Казахстана (`+7 7XX`), возвращает `null` и экран входа показывает подсказку о формате. Аккаунты хранят номер уже в нормализованном виде, поэтому проверка входа сводится к сравнению двух одинаковых строк. Маска в поле (`PhoneInputFormatter`) делает ввод удобнее, но проверка не зависит от неё: нормализуется и вставленный из буфера номер.
