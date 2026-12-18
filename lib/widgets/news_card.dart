@@ -107,20 +107,25 @@ class _Thumb extends StatelessWidget {
         color: Theme.of(context).colorScheme.primary,
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: 84,
-        height: 84,
-        child: url == null
-            ? placeholder
-            : Image.network(
-                url!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => placeholder,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : placeholder,
-              ),
+    return Semantics(
+      label: context.l10n.semNewsImage,
+      image: true,
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: 84,
+          height: 84,
+          child: url == null
+              ? placeholder
+              : Image.network(
+                  url!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => placeholder,
+                  loadingBuilder: (_, child, progress) =>
+                      progress == null ? child : placeholder,
+                ),
+        ),
       ),
     );
   }

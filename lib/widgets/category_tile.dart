@@ -22,31 +22,39 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: 84,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: selected
-                    ? scheme.primary
-                    : AppColors.tileColor(scheme.brightness),
-                borderRadius: BorderRadius.circular(12),
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label:
+          '${category.label(l)}, ${selected ? l.semSelected : l.semNotSelected}',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 84,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? scheme.primary
+                      : AppColors.tileColor(scheme.brightness),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  category.icon,
+                  color: selected ? scheme.onPrimary : scheme.primary,
+                ),
               ),
-              child: Icon(
-                category.icon,
-                color: selected ? scheme.onPrimary : scheme.primary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            _label(category.label(context.l10n)),
-          ],
+              const SizedBox(height: 6),
+              _label(category.label(context.l10n)),
+            ],
+          ),
         ),
       ),
     );

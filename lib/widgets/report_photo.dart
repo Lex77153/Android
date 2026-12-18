@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../theme/app_theme.dart';
 
@@ -30,9 +31,14 @@ class ReportPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: SizedBox(height: height, width: width, child: _content(context)),
+    final photo = Semantics(
+      label: context.l10n.semReportPhoto(report.category.label(context.l10n)),
+      image: true,
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: SizedBox(height: height, width: width, child: _content(context)),
+      ),
     );
     if (!hero) return photo;
     return Hero(tag: 'report-photo-${report.id}', child: photo);
