@@ -159,7 +159,7 @@ Future<TestEnv> pumpApp(
         Provider<LocationService>.value(value: loc),
         ChangeNotifierProvider(create: (_) => AuthProvider(storage)),
       ],
-      child: const SoobshiApp(),
+      child: const EskertApp(),
     ),
   );
   await tester.pump(); // загрузка ленты
