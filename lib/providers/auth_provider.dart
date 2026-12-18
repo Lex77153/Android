@@ -16,9 +16,9 @@ class AuthProvider extends ChangeNotifier {
 
   Account? get account => _account;
 
-  // true — вход выполнен, false — неверный логин или пароль.
-  bool login(String login, String password) {
-    final account = AuthService.signIn(login, password);
+  // true — вход выполнен, false — неверный номер или пароль.
+  bool login(String phone, String password) {
+    final account = AuthService.signIn(phone, password);
     if (account == null) return false;
     _account = account;
     _storage.saveCurrentUser(account.id);

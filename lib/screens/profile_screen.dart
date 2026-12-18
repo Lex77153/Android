@@ -6,8 +6,7 @@ import '../providers/my_reports_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/supports_provider.dart';
 import '../providers/theme_provider.dart';
-import '../theme/app_theme.dart';
-import '../widgets/gradient_header.dart';
+import '../services/phone_utils.dart';
 import '../widgets/layout.dart';
 import 'edit_profile_screen.dart';
 
@@ -21,55 +20,75 @@ class ProfileScreen extends StatelessWidget {
     final mine = context.watch<MyReportsProvider>();
     final supports = context.watch<SupportsProvider>();
     final theme = context.watch<ThemeProvider>();
+    // Телефон = номер входа; менять его в профиле нельзя.
+    final account = context.watch<AuthProvider>().account;
+    final phone = account == null ? '' : formatPhone(account.phone);
     final pad = sidePadding(context, maxWidth: 560);
     final initial = profile.name.trim().isEmpty
         ? '?'
         : profile.name.trim()[0].toUpperCase();
 
     return Scaffold(
+      appBar: AppBar(title: const Text('Профиль')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          GradientHeader(
-            padding: EdgeInsets.fromLTRB(pad, 16, pad, 28),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 38,
-                  backgroundColor: AppColors.gold,
-                  child: Text(
-                    initial,
-                    style: const TextStyle(
-                      fontFamily: AppTheme.headingFont,
-                      fontSize: 30,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  profile.name.isEmpty ? 'Имя не указано' : profile.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.headingFont,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                    color: Colors.white,
-                  ),
-                ),
-                if (profile.email.isNotEmpty)
-                  Text(
-                    profile.email,
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-              ],
-            ),
-          ),
           Padding(
             padding: EdgeInsets.fromLTRB(pad, 16, pad, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onPrimary,
+                          child: Text(
+                            initial,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 26,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                profile.name.isEmpty
+                                    ? 'Имя не указано'
+                                    : profile.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                phone,
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     _Stat(label: 'Отправлено', value: mine.reports.length),
@@ -85,10 +104,8 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.phone_outlined),
-                        title: Text(
-                          profile.phone.isEmpty ? 'Не указан' : profile.phone,
-                        ),
-                        subtitle: const Text('Телефон'),
+                        title: Text(phone.isEmpty ? 'Не указан' : phone),
+                        subtitle: const Text('Телефон (номер входа)'),
                       ),
                       ListTile(
                         leading: const Icon(Icons.location_city),
@@ -129,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
                   label: const Text('Выйти'),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    foregroundColor: AppColors.overdue,
+                    foregroundColor: Theme.of(context).colorScheme.error,
                   ),
                 ),
               ],
@@ -158,8 +175,7 @@ class _Stat extends StatelessWidget {
               Text(
                 '$value',
                 style: const TextStyle(
-                  fontFamily: AppTheme.headingFont,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 22,
                 ),
               ),

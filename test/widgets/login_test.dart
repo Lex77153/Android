@@ -4,33 +4,68 @@ import 'package:soobshi/screens/main_screen.dart';
 
 import 'test_app.dart';
 
+Future<void> _enter(WidgetTester tester, String phone, String password) async {
+  await tester.enterText(find.byKey(const Key('login_phone')), phone);
+  await tester.enterText(find.byKey(const Key('login_password')), password);
+  await tester.tap(find.byKey(const Key('login_button')));
+  await tester.pump();
+}
+
 void main() {
   testWidgets('неверный пароль — сообщение об ошибке', (tester) async {
     await pumpApp(tester, loggedIn: false);
-    await tester.enterText(
-      find.byKey(const Key('login_email')),
-      'don4ik@mail.kz',
-    );
-    await tester.enterText(find.byKey(const Key('login_password')), 'wrong');
-    await tester.tap(find.byKey(const Key('login_button')));
-    await tester.pump();
+    await _enter(tester, '+77011234567', 'wrong');
 
-    expect(find.text('Неверная почта или пароль'), findsOneWidget);
+    expect(find.text('Неверный номер или пароль'), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);
   });
 
-  testWidgets('верный пароль — открывается главный экран', (tester) async {
+  testWidgets('номер не в формате +7 (7XX) — подсказка о формате', (
+    tester,
+  ) async {
     await pumpApp(tester, loggedIn: false);
-    await tester.enterText(
-      find.byKey(const Key('login_email')),
-      'don4ik@mail.kz',
+    await _enter(tester, '+71234567890', '123');
+
+    expect(
+      find.text('Введите номер в формате +7 (7XX) XXX-XX-XX'),
+      findsOneWidget,
     );
-    await tester.enterText(find.byKey(const Key('login_password')), '123');
+    expect(find.byType(MainScreen), findsNothing);
+  });
+
+  testWidgets('маска расставляет скобки и дефисы', (tester) async {
+    await pumpApp(tester, loggedIn: false);
+    await tester.enterText(find.byKey(const Key('login_phone')), '87011234567');
+    await tester.pump();
+
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('login_phone')),
+    );
+    expect(field.controller!.text, '+7 (701) 123-45-67');
+  });
+
+  testWidgets('верный номер и пароль — открывается главный экран', (
+    tester,
+  ) async {
+    await pumpApp(tester, loggedIn: false);
+    await _enter(tester, '+7 (701) 123-45-67', '123');
+    await tester.pump();
+
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(find.text('Глубокая яма на проезжей части'), findsOneWidget);
+  });
+
+  testWidgets('карточка демо-аккаунта подставляет номер и пароль', (
+    tester,
+  ) async {
+    await pumpApp(tester, loggedIn: false);
+    expect(find.text('+7 (702) 765-43-21'), findsOneWidget);
+    await tester.tap(find.text('Балтабай Алмазбек'));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('login_button')));
     await tester.pump();
     await tester.pump();
 
     expect(find.byType(MainScreen), findsOneWidget);
-    expect(find.text('Глубокая яма на проезжей части'), findsOneWidget);
   });
 }

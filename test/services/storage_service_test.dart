@@ -52,14 +52,15 @@ void main() {
   });
 
   group('AuthService', () {
-    test('верный вход, регистр и пробелы не важны', () {
-      expect(AuthService.signIn(' Don4ik@Mail.kz ', '123')?.id, 'daniel');
-      expect(AuthService.signIn('almassbb@mail.kz', '456')?.darkTheme, isTrue);
+    test('верный вход: разные записи номера', () {
+      expect(AuthService.signIn(' 8 (701) 123-45-67 ', '123')?.id, 'daniel');
+      expect(AuthService.signIn('7027654321', '456')?.darkTheme, isTrue);
     });
 
-    test('неверный пароль или логин -> null', () {
-      expect(AuthService.signIn('don4ik@mail.kz', '456'), isNull);
-      expect(AuthService.signIn('nobody@mail.kz', '123'), isNull);
+    test('неверный пароль, чужой или неверный номер -> null', () {
+      expect(AuthService.signIn('+77011234567', '456'), isNull);
+      expect(AuthService.signIn('+77001234567', '123'), isNull);
+      expect(AuthService.signIn('don4ik@mail.kz', '123'), isNull);
     });
 
     test('findById', () {

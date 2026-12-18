@@ -1,7 +1,7 @@
-// Профиль гражданина: имя, телефон, город. Хранится у каждого аккаунта свой.
+// Профиль гражданина: имя, телефон (номер входа), город. Хранится у каждого аккаунта свой.
 class CitizenProfile {
   final String name;
-  final String phone; // формат +7XXXXXXXXXX или пусто
+  final String phone; // номер входа в формате +7XXXXXXXXXX
   final String city;
   final String email;
 

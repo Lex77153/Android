@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
+import '../services/phone_utils.dart';
 import '../widgets/layout.dart';
 
-// Редактирование профиля: имя обязательно, телефон в формате +7XXXXXXXXXX.
+// Редактирование профиля: имя обязательно, телефон (номер входа) менять нельзя.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -15,7 +17,6 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
-  late final TextEditingController _phone;
   late final TextEditingController _city;
 
   @override
@@ -24,14 +25,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     // В initState context.read разрешён: он один раз читает данные.
     final p = context.read<ProfileProvider>().profile;
     _name = TextEditingController(text: p.name);
-    _phone = TextEditingController(text: p.phone);
     _city = TextEditingController(text: p.city);
   }
 
   @override
   void dispose() {
     _name.dispose();
-    _phone.dispose();
     _city.dispose();
     super.dispose();
   }
@@ -39,21 +38,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _validateName(String? v) =>
       (v == null || v.trim().isEmpty) ? 'Введите имя' : null;
 
-  String? _validatePhone(String? v) {
-    final text = (v ?? '').trim();
-    if (text.isEmpty) return null; // телефон необязателен
-    return RegExp(r'^\+7\d{10}$').hasMatch(text)
-        ? null
-        : 'Формат: +7XXXXXXXXXX';
-  }
-
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<ProfileProvider>();
     provider.update(
       provider.profile.copyWith(
         name: _name.text.trim(),
-        phone: _phone.text.trim(),
         city: _city.text.trim(),
       ),
     );
@@ -62,6 +52,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final account = context.watch<AuthProvider>().account;
+    final phone = account == null ? '' : formatPhone(account.phone);
     final pad = sidePadding(context, maxWidth: 520);
     return Scaffold(
       appBar: AppBar(title: const Text('Редактировать профиль')),
@@ -81,16 +73,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               validator: _validateName,
             ),
             const SizedBox(height: 12),
+            // Телефон = номер входа, только для чтения.
             TextFormField(
               key: const Key('profile_phone'),
-              controller: _phone,
-              keyboardType: TextInputType.phone,
+              initialValue: phone,
+              readOnly: true,
+              enabled: false,
               decoration: const InputDecoration(
-                labelText: 'Телефон',
-                hintText: '+77001234567',
+                labelText: 'Телефон (номер входа)',
                 prefixIcon: Icon(Icons.phone_outlined),
               ),
-              validator: _validatePhone,
             ),
             const SizedBox(height: 12),
             TextFormField(
