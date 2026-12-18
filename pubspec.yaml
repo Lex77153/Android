@@ -31,6 +31,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/icon/logo_white.png
+
   fonts:
     # Unbounded - для крупных заголовков (статичные файлы).
     - family: Unbounded
@@ -47,3 +50,22 @@ flutter:
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope-Variable.ttf
+
+# Иконка приложения (только Android): flutter pub run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: "#00A3B4"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+
+# Экран загрузки: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#00A3B4"
+  image: assets/icon/splash_logo.png
+  android: true
+  ios: false
+  web: false
+  android_12:
+    color: "#00A3B4"
+    image: assets/icon/splash_logo.png
