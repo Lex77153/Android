@@ -28,3 +28,10 @@ String reportNumber(Report r) {
 // Координаты одной строкой.
 String formatCoords(double lat, double lng) =>
     '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}';
+
+// Подпись срока: «осталось 3 дн.» / «просрочено» / «исправлено за 2 дн.».
+String deadlineText(Report r) {
+  if (!r.isActive) return 'исправлено за ${r.daysToFix} дн.';
+  if (r.isOverdue) return 'просрочено';
+  return 'осталось ${r.daysLeft} дн.';
+}

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/report.dart';
 import '../theme/app_theme.dart';
 
-// Плитка категории для фильтра на главной. Выбранная подсвечивается.
+// Плитка категории («сервис» в госприложении): синяя иконка в светло-синем
+// квадрате, подпись снизу. У категорий нет своих цветов, чтобы они не
+// путались с цветами статусов. Выбранная плитка заливается синим.
 class CategoryTile extends StatelessWidget {
   final ReportCategory category;
   final bool selected;
@@ -22,7 +24,7 @@ class CategoryTile extends StatelessWidget {
     return SizedBox(
       width: 84,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -31,23 +33,14 @@ class CategoryTile extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: selected ? category.color : scheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: selected ? AppColors.gold : Colors.transparent,
-                  width: 2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                color: selected
+                    ? scheme.primary
+                    : AppColors.tileColor(scheme.brightness),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 category.icon,
-                color: selected ? Colors.white : category.color,
+                color: selected ? scheme.onPrimary : scheme.primary,
               ),
             ),
             const SizedBox(height: 6),

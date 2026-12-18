@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-
 // Состояние 3: ошибка. Кнопка «Повторить» снова запускает загрузку.
 class ErrorView extends StatelessWidget {
   final String message;
@@ -23,13 +21,14 @@ class ErrorView extends StatelessWidget {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: AppColors.overdue.withValues(alpha: 0.12),
+                color: Theme.of(context).colorScheme.error
+                    .withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.cloud_off,
                 size: 44,
-                color: AppColors.overdue,
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
             const SizedBox(height: 16),

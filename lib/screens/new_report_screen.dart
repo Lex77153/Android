@@ -9,7 +9,6 @@ import '../providers/profile_provider.dart';
 import '../services/camera_service.dart';
 import '../services/capture_validator.dart';
 import '../services/location_service.dart';
-import '../theme/app_theme.dart';
 import '../widgets/formatters.dart';
 import '../widgets/layout.dart';
 import 'edit_profile_screen.dart';
@@ -226,7 +225,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   for (final c in ReportCategory.values)
                     ChoiceChip(
                       key: Key('category_${c.name}'),
-                      avatar: Icon(c.icon, size: 18, color: c.color),
+                      avatar: Icon(c.icon, size: 18),
                       label: Text(c.label),
                       selected: _category == c,
                       onSelected: (_) => setState(() => _category = c),
@@ -403,7 +402,11 @@ class _NewReportScreenState extends State<NewReportScreen> {
                 Icon(
                   check.isOk ? Icons.verified : Icons.error_outline,
                   size: 20,
-                  color: check.isOk ? AppColors.fixed : AppColors.overdue,
+                  color: check.isOk
+                      ? DisplayStatus.fixed.badgeForeground(
+                          Theme.of(context).brightness,
+                        )
+                      : Theme.of(context).colorScheme.error,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -412,7 +415,11 @@ class _NewReportScreenState extends State<NewReportScreen> {
                     key: const Key('location_check'),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: check.isOk ? AppColors.fixed : AppColors.overdue,
+                      color: check.isOk
+                          ? DisplayStatus.fixed.badgeForeground(
+                              Theme.of(context).brightness,
+                            )
+                          : Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
@@ -464,11 +471,9 @@ class _StepTitle extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 12,
-            backgroundColor: AppColors.primary,
-            child: Text(
-              '$number',
-              style: const TextStyle(color: Colors.white, fontSize: 12),
-            ),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            child: Text('$number', style: const TextStyle(fontSize: 12)),
           ),
           const SizedBox(width: 8),
           Text(

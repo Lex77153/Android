@@ -7,7 +7,7 @@ import '../providers/reports_provider.dart';
 import '../widgets/app_map.dart';
 import '../widgets/report_card.dart';
 import '../widgets/report_photo.dart';
-import '../widgets/status_chip.dart';
+import '../widgets/status_badge.dart';
 
 // Карта города: метки цвета статуса, нажатие — карточка внизу, затем детали.
 class MapScreen extends StatefulWidget {
@@ -77,7 +77,7 @@ class _MapCard extends StatelessWidget {
     return Card(
       key: const Key('map_card'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         onTap: () => openReportDetails(context, report),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -99,7 +99,7 @@ class _MapCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusChip(report: report),
+                    StatusBadge.of(report),
                     const SizedBox(height: 4),
                     Text(
                       report.description,

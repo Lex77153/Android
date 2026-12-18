@@ -4,8 +4,10 @@ import '../models/report.dart';
 import 'formatters.dart';
 import 'report_card.dart';
 import 'report_photo.dart';
+import 'status_badge.dart';
 
-// Большая карточка для карусели «Недавно исправлено».
+// Карточка карусели «Недавно исправлено»: сверху фото (или светло-синяя
+// область с иконкой категории), снизу белая часть с текстом и зелёным бейджем.
 // Без Hero: в ленте ниже уже есть то же обращение с таким же тегом.
 class FeaturedCard extends StatelessWidget {
   final Report report;
@@ -14,72 +16,57 @@ class FeaturedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: GestureDetector(
-        onTap: () => openReportDetails(context, report),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ReportPhoto(report: report, borderRadius: 24, hero: false),
-            // Затемнение снизу, чтобы белый текст читался на любом фото.
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Color(0xB3000000)],
-                  ),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openReportDetails(context, report),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ReportPhoto(
+                  report: report,
+                  borderRadius: 0,
+                  iconSize: 44,
+                  hero: false,
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '✓ Исправлено за ${report.daysToFix} дн.',
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      report.description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.black,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    report.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
+                    const SizedBox(height: 2),
+                    Text(
+                      '${report.address} · ${formatDate(report.fixedAt ?? report.createdAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${report.address} · ${formatDate(report.fixedAt ?? report.createdAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    StatusBadge(
+                      status: DisplayStatus.fixed,
+                      label: 'Исправлено за ${report.daysToFix} дн.',
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

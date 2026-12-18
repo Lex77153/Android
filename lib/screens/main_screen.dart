@@ -93,7 +93,7 @@ class _MainScreenState extends State<MainScreen> {
               selected: _index == MainTab.map,
               onTap: () => _goTo(MainTab.map),
             ),
-            // Место под золотую кнопку; подпись «Сообщить» — под ней.
+            // Место под синюю кнопку; подпись «Сообщить» — под ней.
             Expanded(
               child: Align(
                 alignment: Alignment.bottomCenter,

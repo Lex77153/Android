@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../models/report.dart';
 import '../providers/reports_provider.dart';
+import '../providers/profile_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_tile.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/featured_card.dart';
-import '../widgets/gradient_header.dart';
 import '../widgets/layout.dart';
 import '../widgets/report_card.dart';
 import '../widgets/section_header.dart';
@@ -108,47 +108,63 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// Шапка: градиент, название и поиск.
+// Верх главной: белая панель с приветствием и полем поиска (без баннера).
 class _Header extends StatelessWidget {
   const _Header();
 
   @override
   Widget build(BuildContext context) {
     final pad = sidePadding(context);
-    return GradientHeader(
-      padding: EdgeInsets.fromLTRB(pad, 12, pad, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Сообщи',
-            style: TextStyle(
-              fontFamily: AppTheme.headingFont,
-              fontWeight: FontWeight.w700,
-              fontSize: 24,
-              color: Colors.white,
-            ),
+    final theme = Theme.of(context);
+    // watch: имя обновляется после редактирования профиля.
+    final name = context.watch<ProfileProvider>().profile.name.trim();
+    final firstName = name.isEmpty ? '' : name.split(RegExp(r'\s+')).first;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(color: AppColors.borderColor(theme.brightness)),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(pad, 16, pad, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                firstName.isEmpty
+                    ? 'Здравствуйте!'
+                    : 'Здравствуйте, $firstName',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Сообщите о проблеме в Алматы',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                key: const Key('search_field'),
+                // Поиск с задержкой 400 мс запускает провайдер.
+                onChanged: (text) =>
+                    context.read<ReportsProvider>().onSearchChanged(text),
+                decoration: InputDecoration(
+                  hintText: 'Поиск по описанию, адресу, категории',
+                  prefixIcon: const Icon(Icons.search),
+                  fillColor: theme.scaffoldBackgroundColor,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          const Text(
-            'Проблемы Алматы — под контролем жителей',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white70),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('search_field'),
-            // Поиск с задержкой 400 мс запускает провайдер.
-            onChanged: (text) =>
-                context.read<ReportsProvider>().onSearchChanged(text),
-            decoration: const InputDecoration(
-              hintText: 'Поиск по описанию, адресу, категории',
-              prefixIcon: Icon(Icons.search),
-              contentPadding: EdgeInsets.symmetric(vertical: 0),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -167,7 +183,7 @@ class _Categories extends StatelessWidget {
         const SectionHeader(title: 'Категории'),
         const SizedBox(height: 12),
         SizedBox(
-          height: 94,
+          height: 92,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -220,7 +236,7 @@ class _FeaturedCarouselState extends State<_FeaturedCarousel> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 170,
+          height: 232,
           child: PageView.builder(
             key: const Key('featured_carousel'),
             controller: _controller,
@@ -242,7 +258,7 @@ class _FeaturedCarouselState extends State<_FeaturedCarousel> {
                 height: 6,
                 decoration: BoxDecoration(
                   color: i == _page
-                      ? AppColors.primary
+                      ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).disabledColor,
                   borderRadius: BorderRadius.circular(3),
                 ),

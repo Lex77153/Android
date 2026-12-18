@@ -3,7 +3,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/report.dart';
-import 'status_chip.dart';
 
 // Карта OpenStreetMap, общая для экрана карты и мини-карты в деталях.
 class AppMap extends StatelessWidget {
@@ -57,13 +56,14 @@ class AppMap extends StatelessWidget {
   }
 }
 
-// Метка обращения на карте: цвет зависит от статуса.
+// Метка обращения на карте: тёмный цвет статуса и иконка статуса внутри.
 Marker reportMarker(
   Report report, {
   bool selected = false,
   VoidCallback? onTap,
 }) {
   final size = selected ? 48.0 : 38.0;
+  final status = report.displayStatus;
   return Marker(
     point: LatLng(report.lat, report.lng),
     width: size,
@@ -72,11 +72,22 @@ Marker reportMarker(
     alignment: Alignment.topCenter,
     child: GestureDetector(
       onTap: onTap,
-      child: Icon(
-        Icons.location_on,
-        size: size,
-        color: reportStatusColor(report),
-        shadows: const [Shadow(color: Colors.black38, blurRadius: 4)],
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Icon(
+            Icons.location_on,
+            size: size,
+            color: status.markerColor,
+            shadows: const [Shadow(color: Colors.black38, blurRadius: 4)],
+          ),
+          IgnorePointer(
+            child: Padding(
+              padding: EdgeInsets.only(top: size * 0.16),
+              child: Icon(status.icon, size: size * 0.38, color: Colors.white),
+            ),
+          ),
+        ],
       ),
     ),
   );

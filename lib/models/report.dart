@@ -4,19 +4,17 @@ import '../theme/app_theme.dart';
 
 // Категория проблемы: подпись и иконка для интерфейса.
 enum ReportCategory {
-  road('Дорога', Icons.add_road, Color(0xFF5C6BC0)),
-  sidewalk('Тротуар', Icons.directions_walk, Color(0xFF26A69A)),
-  hatch('Люк', Icons.circle_outlined, Color(0xFF8D6E63)),
-  lighting('Освещение', Icons.lightbulb_outline, Color(0xFFF2B705)),
-  crossing('Переход / светофор', Icons.traffic, Color(0xFFEF5350)),
-  other('Другое', Icons.more_horiz, Color(0xFF78909C));
+  road('Дорога', Icons.add_road),
+  sidewalk('Тротуар', Icons.directions_walk),
+  hatch('Люк', Icons.circle_outlined),
+  lighting('Освещение', Icons.lightbulb_outline),
+  crossing('Переход / светофор', Icons.traffic),
+  other('Другое', Icons.more_horiz);
 
   final String label;
   final IconData icon;
-  // Цвет для градиента карточки, когда у обращения нет фото.
-  final Color color;
 
-  const ReportCategory(this.label, this.icon, this.color);
+  const ReportCategory(this.label, this.icon);
 
   // Категория по имени из JSON; неизвестное значение -> «Другое».
   static ReportCategory fromName(String? name) => ReportCategory.values
@@ -25,19 +23,89 @@ enum ReportCategory {
 
 // Статус обращения: Принято -> В работе -> Исправлено.
 enum ReportStatus {
-  accepted('Принято', AppColors.accepted),
-  inProgress('В работе', AppColors.inProgress),
-  fixed('Исправлено', AppColors.fixed);
+  accepted('Принято'),
+  inProgress('В работе'),
+  fixed('Исправлено');
 
   final String label;
-  final Color color;
 
-  const ReportStatus(this.label, this.color);
+  const ReportStatus(this.label);
 
   static ReportStatus fromName(String? name) => ReportStatus.values.firstWhere(
     (s) => s.name == name,
     orElse: () => ReportStatus.accepted,
   );
+
+  // Как статус выглядит на экране (без учёта просрочки).
+  DisplayStatus get display => switch (this) {
+    ReportStatus.accepted => DisplayStatus.accepted,
+    ReportStatus.inProgress => DisplayStatus.inProgress,
+    ReportStatus.fixed => DisplayStatus.fixed,
+  };
+}
+
+// Статус «для показа»: к трём статусам добавляется «Просрочено»
+// (это не отдельный статус на сервере, а вычисляется по сроку).
+// Здесь собраны ВСЕ цвета и иконки статусов, виджеты своих цветов не заводят.
+// Статус всегда показывается бейджем на белой части карточки: светлый фон,
+// тёмный текст и иконка, поэтому он понятен и без цвета.
+enum DisplayStatus {
+  accepted('Принято', Icons.mark_email_read_outlined),
+  inProgress('В работе', Icons.engineering_outlined),
+  fixed('Исправлено', Icons.check_circle_outline),
+  overdue('Просрочено', Icons.error_outline);
+
+  final String label;
+  final IconData icon;
+
+  const DisplayStatus(this.label, this.icon);
+
+  // Насыщенный цвет: шкала статуса, полоса срока.
+  Color accent(Brightness b) {
+    final dark = b == Brightness.dark;
+    return switch (this) {
+      DisplayStatus.accepted =>
+        dark ? const Color(0xFF6B9BF5) : AppColors.acceptedAccent,
+      DisplayStatus.inProgress =>
+        dark ? const Color(0xFFF2A93B) : AppColors.inProgressAccent,
+      DisplayStatus.fixed =>
+        dark ? const Color(0xFF3FC07C) : AppColors.fixedAccent,
+      DisplayStatus.overdue =>
+        dark ? const Color(0xFFEF6B63) : AppColors.overdueAccent,
+    };
+  }
+
+  // Тёмный вариант: маркер на карте (карта всегда светлая).
+  Color get markerColor => switch (this) {
+    DisplayStatus.accepted => AppColors.acceptedDeep,
+    DisplayStatus.inProgress => AppColors.inProgressDeep,
+    DisplayStatus.fixed => AppColors.fixedDeep,
+    DisplayStatus.overdue => AppColors.overdueDeep,
+  };
+
+  // Фон бейджа: светлый; в тёмной теме — цвет статуса с прозрачностью.
+  Color badgeBackground(Brightness b) {
+    if (b == Brightness.dark) return accent(b).withValues(alpha: 0.18);
+    return switch (this) {
+      DisplayStatus.accepted => AppColors.acceptedSoft,
+      DisplayStatus.inProgress => AppColors.inProgressSoft,
+      DisplayStatus.fixed => AppColors.fixedSoft,
+      DisplayStatus.overdue => AppColors.overdueSoft,
+    };
+  }
+
+  // Текст и иконка бейджа: тёмный оттенок (в тёмной теме — светлый).
+  Color badgeForeground(Brightness b) {
+    if (b == Brightness.dark) {
+      return switch (this) {
+        DisplayStatus.accepted => AppColors.acceptedLight,
+        DisplayStatus.inProgress => AppColors.inProgressLight,
+        DisplayStatus.fixed => AppColors.fixedLight,
+        DisplayStatus.overdue => AppColors.overdueLight,
+      };
+    }
+    return markerColor;
+  }
 }
 
 // Срок исправления по закону — 7 дней.
@@ -153,6 +221,12 @@ class Report {
   DateTime get deadline => createdAt.add(kReportDeadline);
 
   bool get isActive => status != ReportStatus.fixed;
+
+  // Как показывать статус: «Просрочено» перекрывает «Принято» и «В работе».
+  DisplayStatus get displayStatus => displayStatusAt(DateTime.now());
+
+  DisplayStatus displayStatusAt(DateTime now) =>
+      isOverdueAt(now) ? DisplayStatus.overdue : status.display;
 
   // Сколько полных или неполных дней осталось до срока (не меньше 0).
   int get daysLeft => daysLeftAt(DateTime.now());

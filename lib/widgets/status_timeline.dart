@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/report.dart';
-import '../theme/app_theme.dart';
 
 // Шкала из трёх шагов: Принято -> В работе -> Исправлено.
+// Пройденные шаги закрашены цветом статуса и отмечены галочкой.
 class StatusTimeline extends StatelessWidget {
   final ReportStatus status;
 
@@ -11,9 +11,11 @@ class StatusTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     final steps = ReportStatus.values;
     final current = status.index;
     final grey = Theme.of(context).disabledColor;
+    Color colorOf(int i) => steps[i].display.accent(brightness);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,12 +32,12 @@ class StatusTimeline extends StatelessWidget {
                         height: 3,
                         color: i == 0
                             ? Colors.transparent
-                            : (i <= current ? steps[i].color : grey),
+                            : (i <= current ? colorOf(i) : grey),
                       ),
                     ),
                     CircleAvatar(
                       radius: 14,
-                      backgroundColor: i <= current ? steps[i].color : grey,
+                      backgroundColor: i <= current ? colorOf(i) : grey,
                       child: Icon(
                         i <= current ? Icons.check : Icons.circle,
                         size: i <= current ? 16 : 6,
@@ -47,7 +49,7 @@ class StatusTimeline extends StatelessWidget {
                         height: 3,
                         color: i == steps.length - 1
                             ? Colors.transparent
-                            : (i < current ? steps[i + 1].color : grey),
+                            : (i < current ? colorOf(i + 1) : grey),
                       ),
                     ),
                   ],
@@ -63,7 +65,6 @@ class StatusTimeline extends StatelessWidget {
                     fontWeight: i == current
                         ? FontWeight.w800
                         : FontWeight.w500,
-                    color: i == current ? AppColors.primary : null,
                   ),
                 ),
               ],
