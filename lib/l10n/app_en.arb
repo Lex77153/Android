@@ -4,7 +4,7 @@
   "appName": "Soobshi",
 
   "navFeed": "Feed",
-  "navMap": "Map",
+  "navNews": "News",
   "navReport": "Report",
   "navMine": "Mine",
   "navProfile": "Profile",
@@ -127,5 +127,23 @@
   "fixDeadline": "Fix deadline: {date}",
   "supportedCount": "Supporters: {count}",
   "supportButton": "Support",
-  "supportedButton": "You supported this"
+  "supportedButton": "You supported this",
+
+  "newsTitle": "News",
+  "newsTabNews": "Kazakhstan news",
+  "newsTabChangelog": "What's new in the app",
+  "newsSource": "Source: Tengrinews.kz",
+  "newsEmpty": "No news yet",
+  "newsOpenFailed": "Could not open the article",
+  "newsItemSource": "Tengrinews.kz · {date}",
+  "@newsItemSource": {"placeholders": {"date": {"type": "String"}}},
+  "changelogCurrent": "Current",
+  "changelogVersion": "Version {version}",
+  "@changelogVersion": {"placeholders": {"version": {"type": "String"}}},
+  "changelogEmpty": "No change history yet",
+  "whatsNewTitle": "What's new in version {version}",
+  "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
+  "whatsNewGotIt": "Got it",
+  "aboutApp": "About the app · version {version}",
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
 }

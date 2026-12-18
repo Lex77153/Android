@@ -16,7 +16,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navFeed => 'Лента';
 
   @override
-  String get navMap => 'Карта';
+  String get navNews => 'Новости';
 
   @override
   String get navReport => 'Сообщить';
@@ -442,4 +442,51 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get supportedButton => 'Вы поддержали';
+
+  @override
+  String get newsTitle => 'Новости';
+
+  @override
+  String get newsTabNews => 'Новости Казахстана';
+
+  @override
+  String get newsTabChangelog => 'Что нового в приложении';
+
+  @override
+  String get newsSource => 'Источник: Tengrinews.kz';
+
+  @override
+  String get newsEmpty => 'Новостей пока нет';
+
+  @override
+  String get newsOpenFailed => 'Не удалось открыть статью';
+
+  @override
+  String newsItemSource(String date) {
+    return 'Tengrinews.kz · $date';
+  }
+
+  @override
+  String get changelogCurrent => 'Текущая';
+
+  @override
+  String changelogVersion(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get changelogEmpty => 'История изменений пока пуста';
+
+  @override
+  String whatsNewTitle(String version) {
+    return 'Что нового в версии $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Понятно';
+
+  @override
+  String aboutApp(String version) {
+    return 'О приложении · версия $version';
+  }
 }

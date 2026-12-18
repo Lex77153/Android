@@ -3,8 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 import '../providers/my_reports_provider.dart';
+import '../services/changelog_service.dart';
+import '../services/storage_service.dart';
+import '../services/whats_new.dart';
+import '../widgets/whats_new_sheet.dart';
 import 'home_screen.dart';
-import 'map_screen.dart';
+import 'news_screen.dart';
 import 'my_reports_screen.dart';
 import 'new_report_screen.dart';
 import 'profile_screen.dart';
@@ -12,12 +16,12 @@ import 'profile_screen.dart';
 // Номера вкладок нижнего меню.
 class MainTab {
   static const int feed = 0;
-  static const int map = 1;
+  static const int news = 1;
   static const int mine = 2;
   static const int profile = 3;
 }
 
-// Главный экран: нижнее меню Лента · Карта · [Сообщить] · Мои · Профиль.
+// Главный экран: нижнее меню Лента · Новости · [Сообщить] · Мои · Профиль.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -27,13 +31,30 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _index = MainTab.feed;
-  // Карту создаём только при первом открытии: не грузим плитки зря.
-  bool _mapOpened = false;
+  // Новости создаём только при первом открытии: не грузим ленту зря.
+  bool _newsOpened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // После входа: если приложение обновилось, один раз покажем «Что нового».
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showWhatsNew());
+  }
+
+  Future<void> _showWhatsNew() async {
+    if (!mounted) return;
+    final entry = await WhatsNew.pending(
+      storage: context.read<StorageService>(),
+      currentVersion: context.read<AppInfo>().version,
+      changelog: context.read<ChangelogService>(),
+    );
+    if (entry != null && mounted) await showWhatsNewSheet(context, entry);
+  }
 
   void _goTo(int index) {
     setState(() {
       _index = index;
-      if (index == MainTab.map) _mapOpened = true;
+      if (index == MainTab.news) _newsOpened = true;
     });
   }
 
@@ -57,7 +78,7 @@ class _MainScreenState extends State<MainScreen> {
         index: _index,
         children: [
           const HomeScreen(),
-          _mapOpened ? const MapScreen() : const SizedBox.shrink(),
+          _newsOpened ? const NewsScreen() : const SizedBox.shrink(),
           MyReportsScreen(onNewReport: _openNewReport),
           const ProfileScreen(),
         ],
@@ -87,12 +108,12 @@ class _MainScreenState extends State<MainScreen> {
               onTap: () => _goTo(MainTab.feed),
             ),
             _NavItem(
-              key: const Key('tab_map'),
-              icon: Icons.map_outlined,
-              selectedIcon: Icons.map,
-              label: context.l10n.navMap,
-              selected: _index == MainTab.map,
-              onTap: () => _goTo(MainTab.map),
+              key: const Key('tab_news'),
+              icon: Icons.newspaper_outlined,
+              selectedIcon: Icons.newspaper,
+              label: context.l10n.navNews,
+              selected: _index == MainTab.news,
+              onTap: () => _goTo(MainTab.news),
             ),
             // Место под синюю кнопку; подпись «Сообщить» — под ней.
             Expanded(

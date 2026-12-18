@@ -112,11 +112,11 @@ abstract class AppLocalizations {
   /// **'Лента'**
   String get navFeed;
 
-  /// No description provided for @navMap.
+  /// No description provided for @navNews.
   ///
   /// In ru, this message translates to:
-  /// **'Карта'**
-  String get navMap;
+  /// **'Новости'**
+  String get navNews;
 
   /// No description provided for @navReport.
   ///
@@ -777,6 +777,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вы поддержали'**
   String get supportedButton;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новости'**
+  String get newsTitle;
+
+  /// No description provided for @newsTabNews.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новости Казахстана'**
+  String get newsTabNews;
+
+  /// No description provided for @newsTabChangelog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового в приложении'**
+  String get newsTabChangelog;
+
+  /// No description provided for @newsSource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Источник: Tengrinews.kz'**
+  String get newsSource;
+
+  /// No description provided for @newsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новостей пока нет'**
+  String get newsEmpty;
+
+  /// No description provided for @newsOpenFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть статью'**
+  String get newsOpenFailed;
+
+  /// No description provided for @newsItemSource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Tengrinews.kz · {date}'**
+  String newsItemSource(String date);
+
+  /// No description provided for @changelogCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая'**
+  String get changelogCurrent;
+
+  /// No description provided for @changelogVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {version}'**
+  String changelogVersion(String version);
+
+  /// No description provided for @changelogEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'История изменений пока пуста'**
+  String get changelogEmpty;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нового в версии {version}'**
+  String whatsNewTitle(String version);
+
+  /// No description provided for @whatsNewGotIt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get whatsNewGotIt;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'О приложении · версия {version}'**
+  String aboutApp(String version);
 }
 
 class _AppLocalizationsDelegate

@@ -16,7 +16,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get navFeed => 'Лента';
 
   @override
-  String get navMap => 'Карта';
+  String get navNews => 'Жаңалықтар';
 
   @override
   String get navReport => 'Хабарлау';
@@ -432,4 +432,51 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get supportedButton => 'Сіз қолдадыңыз';
+
+  @override
+  String get newsTitle => 'Жаңалықтар';
+
+  @override
+  String get newsTabNews => 'Қазақстан жаңалықтары';
+
+  @override
+  String get newsTabChangelog => 'Қолданбада не жаңа?';
+
+  @override
+  String get newsSource => 'Дереккөз: Tengrinews.kz';
+
+  @override
+  String get newsEmpty => 'Әзірге жаңалық жоқ';
+
+  @override
+  String get newsOpenFailed => 'Мақаланы ашу мүмкін болмады';
+
+  @override
+  String newsItemSource(String date) {
+    return 'Tengrinews.kz · $date';
+  }
+
+  @override
+  String get changelogCurrent => 'Ағымдағы';
+
+  @override
+  String changelogVersion(String version) {
+    return '$version нұсқасы';
+  }
+
+  @override
+  String get changelogEmpty => 'Өзгерістер тарихы әзірге бос';
+
+  @override
+  String whatsNewTitle(String version) {
+    return '$version нұсқасында не жаңа';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Түсінікті';
+
+  @override
+  String aboutApp(String version) {
+    return 'Қолданба туралы · $version нұсқасы';
+  }
 }

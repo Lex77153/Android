@@ -6,6 +6,7 @@ import 'l10n/l10n.dart';
 import 'providers/auth_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/my_reports_provider.dart';
+import 'providers/news_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/reports_provider.dart';
 import 'providers/supports_provider.dart';
@@ -13,6 +14,7 @@ import 'providers/theme_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/api_service.dart';
+import 'services/news_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -69,6 +71,10 @@ class SoobshiApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => MyReportsProvider(storage, account.id),
+        ),
+        // Новости Tengrinews: грузятся при первом открытии вкладки.
+        ChangeNotifierProvider(
+          create: (ctx) => NewsProvider(ctx.read<NewsService>()),
         ),
         // Лента города знает про свои обращения и сразу загружается.
         ChangeNotifierProvider(

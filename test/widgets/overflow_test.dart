@@ -39,7 +39,7 @@ void main() {
       );
       await tester.pump();
 
-      for (final key in ['tab_feed', 'tab_map', 'tab_mine', 'tab_profile']) {
+      for (final key in ['tab_feed', 'tab_news', 'tab_mine', 'tab_profile']) {
         await tester.tap(find.byKey(Key(key)));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));

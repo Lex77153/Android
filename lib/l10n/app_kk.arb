@@ -4,7 +4,7 @@
   "appName": "Сообщи",
 
   "navFeed": "Лента",
-  "navMap": "Карта",
+  "navNews": "Жаңалықтар",
   "navReport": "Хабарлау",
   "navMine": "Менікі",
   "navProfile": "Профиль",
@@ -127,5 +127,23 @@
   "fixDeadline": "Жөндеу мерзімі: {date}",
   "supportedCount": "Қолдағандар: {count}",
   "supportButton": "Қолдау",
-  "supportedButton": "Сіз қолдадыңыз"
+  "supportedButton": "Сіз қолдадыңыз",
+
+  "newsTitle": "Жаңалықтар",
+  "newsTabNews": "Қазақстан жаңалықтары",
+  "newsTabChangelog": "Қолданбада не жаңа?",
+  "newsSource": "Дереккөз: Tengrinews.kz",
+  "newsEmpty": "Әзірге жаңалық жоқ",
+  "newsOpenFailed": "Мақаланы ашу мүмкін болмады",
+  "newsItemSource": "Tengrinews.kz · {date}",
+  "@newsItemSource": {"placeholders": {"date": {"type": "String"}}},
+  "changelogCurrent": "Ағымдағы",
+  "changelogVersion": "{version} нұсқасы",
+  "@changelogVersion": {"placeholders": {"version": {"type": "String"}}},
+  "changelogEmpty": "Өзгерістер тарихы әзірге бос",
+  "whatsNewTitle": "{version} нұсқасында не жаңа",
+  "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
+  "whatsNewGotIt": "Түсінікті",
+  "aboutApp": "Қолданба туралы · {version} нұсқасы",
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
 }

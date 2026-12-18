@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:soobshi/models/report.dart';
@@ -21,10 +20,12 @@ void main() {
   testWidgets('переходы между вкладками', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.byKey(const Key('tab_map')));
+    await tester.tap(find.byKey(const Key('tab_news')));
     await tester.pump();
-    expect(find.byType(FlutterMap), findsOneWidget);
-    expect(find.text('© OpenStreetMap'), findsOneWidget);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Новости Казахстана'), findsOneWidget);
+    expect(find.text('Источник: Tengrinews.kz'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tab_mine')));
     await tester.pump();
@@ -41,20 +42,12 @@ void main() {
     expect(find.text('Глубокая яма на проезжей части'), findsOneWidget);
   });
 
-  testWidgets('нажатие на метку открывает карточку и детали', (tester) async {
+  testWidgets('в нижнем меню нет «Карты», есть «Новости»', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('tab_map')));
-    await tester.pump();
-    expect(find.byKey(const Key('map_card')), findsNothing);
-
-    await tester.tap(find.byIcon(Icons.location_on).first);
-    await tester.pump();
-    expect(find.byKey(const Key('map_card')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('map_card')));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining('Обращение №'), findsOneWidget);
+    expect(find.byKey(const Key('tab_map')), findsNothing);
+    expect(find.text('Карта'), findsNothing);
+    expect(find.byKey(const Key('tab_news')), findsOneWidget);
+    expect(find.text('Новости'), findsOneWidget);
   });
 
   testWidgets('значок на «Мои» обновляется после добавления обращения', (

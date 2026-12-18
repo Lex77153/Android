@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navFeed => 'Feed';
 
   @override
-  String get navMap => 'Map';
+  String get navNews => 'News';
 
   @override
   String get navReport => 'Report';
@@ -432,4 +432,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportedButton => 'You supported this';
+
+  @override
+  String get newsTitle => 'News';
+
+  @override
+  String get newsTabNews => 'Kazakhstan news';
+
+  @override
+  String get newsTabChangelog => 'What\'s new in the app';
+
+  @override
+  String get newsSource => 'Source: Tengrinews.kz';
+
+  @override
+  String get newsEmpty => 'No news yet';
+
+  @override
+  String get newsOpenFailed => 'Could not open the article';
+
+  @override
+  String newsItemSource(String date) {
+    return 'Tengrinews.kz · $date';
+  }
+
+  @override
+  String get changelogCurrent => 'Current';
+
+  @override
+  String changelogVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get changelogEmpty => 'No change history yet';
+
+  @override
+  String whatsNewTitle(String version) {
+    return 'What\'s new in version $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Got it';
+
+  @override
+  String aboutApp(String version) {
+    return 'About the app · version $version';
+  }
 }

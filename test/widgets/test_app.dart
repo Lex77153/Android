@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,9 @@ import 'package:soobshi/app.dart';
 import 'package:soobshi/providers/auth_provider.dart';
 import 'package:soobshi/services/api_service.dart';
 import 'package:soobshi/services/camera_service.dart';
+import 'package:soobshi/services/changelog_service.dart';
 import 'package:soobshi/services/location_service.dart';
+import 'package:soobshi/services/news_service.dart';
 import 'package:soobshi/services/storage_service.dart';
 import 'package:soobshi/widgets/app_map.dart';
 
@@ -55,6 +58,36 @@ List<Map<String, dynamic>> serverData() => [
   },
 ];
 
+// RSS-лента новостей из фикстуры.
+http.Client newsOkClient() => MockClient(
+  (_) async => http.Response.bytes(
+    File('test/fixtures/news.rss').readAsBytesSync(),
+    200,
+  ),
+);
+
+// Журнал изменений для тестов (текущая версия — 0.4.0).
+String testChangelogJson() => jsonEncode([
+  {
+    'version': '0.4.0',
+    'date': '2026-12-18',
+    'changes': {
+      'ru': ['Новая вкладка Новости', 'Журнал изменений'],
+      'kk': ['Жаңалықтар қойындысы'],
+      'en': ['News tab'],
+    },
+  },
+  {
+    'version': '0.3.0',
+    'date': '2026-12-17',
+    'changes': {
+      'ru': ['Три языка'],
+      'kk': ['Үш тіл'],
+      'en': ['Three languages'],
+    },
+  },
+]);
+
 http.Client okClient() => MockClient(
   (_) async => http.Response.bytes(utf8.encode(jsonEncode(serverData())), 200),
 );
@@ -73,6 +106,12 @@ class TestEnv {
 Future<TestEnv> pumpApp(
   WidgetTester tester, {
   http.Client? client,
+  // Клиент для RSS-ленты новостей (по умолчанию — фикстура).
+  http.Client? newsClient,
+  // Версия приложения; по умолчанию её «Что нового» уже видели.
+  String appVersion = '0.4.0',
+  // Последняя «увиденная» версия (null — первая установка).
+  String? lastSeenVersion = '0.4.0',
   bool loggedIn = true,
   // Дополнительные значения SharedPreferences (например, сохранённый язык).
   Map<String, Object> prefs = const {},
@@ -85,6 +124,7 @@ Future<TestEnv> pumpApp(
   AppMap.loadTiles = false; // тесты не ходят за плитками в сеть
   SharedPreferences.setMockInitialValues({
     if (loggedIn) StorageService.currentUserKey: userId,
+    StorageService.lastSeenVersionKey: ?lastSeenVersion,
     ...prefs,
   });
   tester.view.physicalSize = size;
@@ -107,6 +147,14 @@ Future<TestEnv> pumpApp(
           create: (_) =>
               ApiService(client: client ?? okClient(), url: 'https://x/r.json'),
         ),
+        Provider<NewsService>(
+          create: (_) => NewsService(client: newsClient ?? newsOkClient()),
+        ),
+        Provider<ChangelogService>(
+          create: (_) =>
+              ChangelogService(loader: () async => testChangelogJson()),
+        ),
+        Provider.value(value: AppInfo(appVersion)),
         Provider<CameraService>.value(value: cam),
         Provider<LocationService>.value(value: loc),
         ChangeNotifierProvider(create: (_) => AuthProvider(storage)),

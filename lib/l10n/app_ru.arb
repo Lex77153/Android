@@ -4,7 +4,7 @@
   "appName": "Сообщи",
 
   "navFeed": "Лента",
-  "navMap": "Карта",
+  "navNews": "Новости",
   "navReport": "Сообщить",
   "navMine": "Мои",
   "navProfile": "Профиль",
@@ -147,5 +147,23 @@
   "supportedCount": "Поддержали: {count}",
   "@supportedCount": {"placeholders": {"count": {"type": "int"}}},
   "supportButton": "Поддержать",
-  "supportedButton": "Вы поддержали"
+  "supportedButton": "Вы поддержали",
+
+  "newsTitle": "Новости",
+  "newsTabNews": "Новости Казахстана",
+  "newsTabChangelog": "Что нового в приложении",
+  "newsSource": "Источник: Tengrinews.kz",
+  "newsEmpty": "Новостей пока нет",
+  "newsOpenFailed": "Не удалось открыть статью",
+  "newsItemSource": "Tengrinews.kz · {date}",
+  "@newsItemSource": {"placeholders": {"date": {"type": "String"}}},
+  "changelogCurrent": "Текущая",
+  "changelogVersion": "Версия {version}",
+  "@changelogVersion": {"placeholders": {"version": {"type": "String"}}},
+  "changelogEmpty": "История изменений пока пуста",
+  "whatsNewTitle": "Что нового в версии {version}",
+  "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
+  "whatsNewGotIt": "Понятно",
+  "aboutApp": "О приложении · версия {version}",
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
 }

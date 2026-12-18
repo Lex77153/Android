@@ -8,9 +8,11 @@ import '../providers/my_reports_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/supports_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/changelog_service.dart';
 import '../services/phone_utils.dart';
 import '../widgets/language_sheet.dart';
 import '../widgets/layout.dart';
+import 'changelog_screen.dart';
 import 'edit_profile_screen.dart';
 
 // Профиль: данные, статистика, переключатель темы, выход.
@@ -160,6 +162,20 @@ class ProfileScreen extends StatelessWidget {
                         value: theme.isDark,
                         onChanged: (_) =>
                             context.read<ThemeProvider>().toggleTheme(),
+                      ),
+                      ListTile(
+                        key: const Key('about_tile'),
+                        leading: const Icon(Icons.info_outline),
+                        title: Text(
+                          l.aboutApp(context.read<AppInfo>().version),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ChangelogScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),

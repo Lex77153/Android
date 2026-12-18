@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../models/report.dart';
 
-// Карта OpenStreetMap, общая для экрана карты и мини-карты в деталях.
+// Карта OpenStreetMap, мини-карта на экране обращения (место проблемы).
 class AppMap extends StatelessWidget {
   // В widget-тестах ставим false: плитки не грузятся из сети.
   static bool loadTiles = true;
@@ -13,8 +13,6 @@ class AppMap extends StatelessWidget {
   final double zoom;
   final List<Marker> markers;
   final bool interactive;
-  final VoidCallback? onTap;
-  final Alignment attributionAlignment;
 
   const AppMap({
     super.key,
@@ -22,8 +20,6 @@ class AppMap extends StatelessWidget {
     this.zoom = 13,
     this.markers = const [],
     this.interactive = true,
-    this.onTap,
-    this.attributionAlignment = Alignment.bottomRight,
   });
 
   @override
@@ -32,7 +28,6 @@ class AppMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: center,
         initialZoom: zoom,
-        onTap: onTap == null ? null : (_, _) => onTap!(),
         interactionOptions: InteractionOptions(
           flags: interactive ? InteractiveFlag.all : InteractiveFlag.none,
         ),
@@ -47,7 +42,7 @@ class AppMap extends StatelessWidget {
         // Атрибуция OpenStreetMap обязательна по лицензии.
         SafeArea(
           child: SimpleAttributionLayer(
-            alignment: attributionAlignment,
+            alignment: Alignment.bottomRight,
             builder: (_) => const Text('© OpenStreetMap'),
           ),
         ),
