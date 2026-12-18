@@ -45,20 +45,34 @@ class CategoryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              category.label(context.l10n),
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                height: 1.1,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-              ),
-            ),
+            _label(category.label(context.l10n)),
           ],
         ),
       ),
+    );
+  }
+
+  // Подпись под плиткой. Длинное одно слово («Жарықтандыру») не должно
+  // переноситься посреди слова: такое слово уменьшаем, чтобы влезло в строку.
+  // Подписи из нескольких слов переносятся по словам, максимум в 2 строки.
+  Widget _label(String text) {
+    final style = TextStyle(
+      fontSize: 11,
+      height: 1.1,
+      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+    );
+    if (!text.trim().contains(' ')) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, maxLines: 1, style: style),
+      );
+    }
+    return Text(
+      text,
+      maxLines: 2,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }
