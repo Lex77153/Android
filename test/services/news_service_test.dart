@@ -73,15 +73,15 @@ void main() {
       expect(NewsService.parse(xml).map((e) => e.title), ['Есть всё']);
     });
 
-    test('не больше 30 новостей', () {
+    test('не больше 6 новостей (maxItems)', () {
       final body = StringBuffer('<rss><channel>');
       for (var i = 0; i < 45; i++) {
         body.write('<item><title>N$i</title><link>https://a/$i</link></item>');
       }
       body.write('</channel></rss>');
       final items = NewsService.parse(body.toString());
-      expect(items, hasLength(30));
-      expect(items.last.title, 'N29');
+      expect(items, hasLength(NewsService.maxItems));
+      expect(items.last.title, 'N5');
     });
 
     test('пустая лента -> пустой список', () {

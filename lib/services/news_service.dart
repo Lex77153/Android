@@ -11,7 +11,7 @@ import 'api_service.dart';
 // Новости Казахстана из открытых RSS-лент Tengrinews.kz на языке интерфейса.
 // Ошибки — те же коды ApiError, что у ленты обращений.
 class NewsService {
-  static const int maxItems = 30;
+  static const int maxItems = 6;
 
   static const Map<String, String> feeds = {
     'ru': 'https://tengrinews.kz/news.rss',
