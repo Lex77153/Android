@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/l10n/app_localizations_ru.dart';
-import 'package:soobshi/l10n/l10n.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/providers/my_reports_provider.dart';
-import 'package:soobshi/providers/reports_provider.dart';
-import 'package:soobshi/services/api_service.dart';
-import 'package:soobshi/services/storage_service.dart';
+import 'package:eskert/l10n/app_localizations_ru.dart';
+import 'package:eskert/l10n/l10n.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/providers/my_reports_provider.dart';
+import 'package:eskert/providers/reports_provider.dart';
+import 'package:eskert/services/api_service.dart';
+import 'package:eskert/services/storage_service.dart';
 
 import '../fakes.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/news_item.dart';
+import 'package:eskert/models/news_item.dart';
 
 void main() {
   group('parseRfc822', () {

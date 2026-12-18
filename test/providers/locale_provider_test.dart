@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/providers/auth_provider.dart';
-import 'package:soobshi/providers/locale_provider.dart';
-import 'package:soobshi/services/storage_service.dart';
+import 'package:eskert/providers/auth_provider.dart';
+import 'package:eskert/providers/locale_provider.dart';
+import 'package:eskert/services/storage_service.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

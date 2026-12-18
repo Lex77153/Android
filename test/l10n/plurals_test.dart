@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:soobshi/l10n/app_localizations.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/widgets/formatters.dart';
+import 'package:eskert/l10n/app_localizations.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/widgets/formatters.dart';
 
 import '../fakes.dart';
 

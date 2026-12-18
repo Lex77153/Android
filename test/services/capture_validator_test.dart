@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/services/capture_validator.dart';
-import 'package:soobshi/services/location_service.dart';
+import 'package:eskert/services/capture_validator.dart';
+import 'package:eskert/services/location_service.dart';
 
 import '../fakes.dart';
 

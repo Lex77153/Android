@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/models/citizen_profile.dart';
-import 'package:soobshi/providers/profile_provider.dart';
-import 'package:soobshi/services/storage_service.dart';
+import 'package:eskert/models/citizen_profile.dart';
+import 'package:eskert/providers/profile_provider.dart';
+import 'package:eskert/services/storage_service.dart';
 
 void main() {
   const initial = CitizenProfile(name: 'Иван');

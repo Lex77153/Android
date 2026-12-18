@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/screens/main_screen.dart';
+import 'package:eskert/screens/main_screen.dart';
 
 import 'test_app.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/widgets/phone_formatter.dart';
+import 'package:eskert/widgets/phone_formatter.dart';
 
 TextEditingValue _type(String old, String text) =>
     const PhoneInputFormatter().formatEditUpdate(

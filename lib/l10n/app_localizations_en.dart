@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Soobshi';
+  String get appName => 'eskert.kz';
 
   @override
   String get navFeed => 'Feed';
@@ -124,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loginTitle => 'Sign in to Soobshi';
+  String get loginTitle => 'Sign in to eskert.kz';
 
   @override
   String get loginSubtitle => 'Enter your phone number and password';

@@ -5,10 +5,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:soobshi/providers/news_provider.dart';
-import 'package:soobshi/providers/reports_provider.dart';
-import 'package:soobshi/services/api_service.dart';
-import 'package:soobshi/services/news_service.dart';
+import 'package:eskert/providers/news_provider.dart';
+import 'package:eskert/providers/reports_provider.dart';
+import 'package:eskert/services/api_service.dart';
+import 'package:eskert/services/news_service.dart';
 
 String fixture() => File('test/fixtures/news.rss').readAsStringSync();
 

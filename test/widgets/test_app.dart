@@ -8,15 +8,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/app.dart';
-import 'package:soobshi/providers/auth_provider.dart';
-import 'package:soobshi/services/api_service.dart';
-import 'package:soobshi/services/camera_service.dart';
-import 'package:soobshi/services/changelog_service.dart';
-import 'package:soobshi/services/location_service.dart';
-import 'package:soobshi/services/news_service.dart';
-import 'package:soobshi/services/storage_service.dart';
-import 'package:soobshi/widgets/app_map.dart';
+import 'package:eskert/app.dart';
+import 'package:eskert/providers/auth_provider.dart';
+import 'package:eskert/services/api_service.dart';
+import 'package:eskert/services/camera_service.dart';
+import 'package:eskert/services/changelog_service.dart';
+import 'package:eskert/services/location_service.dart';
+import 'package:eskert/services/news_service.dart';
+import 'package:eskert/services/storage_service.dart';
+import 'package:eskert/widgets/app_map.dart';
 
 import '../fakes.dart';
 

@@ -1,5 +1,5 @@
-name: soobshi
-description: "Сообщи — приложение для обращений граждан о проблемах городской среды."
+name: eskert
+description: "eskert.kz — приложение для обращений граждан о проблемах городской среды."
 publish_to: 'none'
 version: 0.4.0+5
 

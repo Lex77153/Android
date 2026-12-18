@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/report.dart';
+import 'package:eskert/models/report.dart';
 
 void main() {
   final now = DateTime(2026, 6, 10, 12);

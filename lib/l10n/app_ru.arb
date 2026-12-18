@@ -1,7 +1,7 @@
 {
   "@@locale": "ru",
 
-  "appName": "Сообщи",
+  "appName": "eskert.kz",
 
   "navFeed": "Лента",
   "navNews": "Новости",
@@ -34,7 +34,7 @@
   "overdueAgo": "Срок истёк {count} {count, plural, one{день} few{дня} many{дней} other{дня}} назад",
   "@overdueAgo": {"placeholders": {"count": {"type": "int"}}},
 
-  "loginTitle": "Вход в Сообщи",
+  "loginTitle": "Вход в eskert.kz",
   "loginSubtitle": "Введите номер телефона и пароль",
   "phoneLabel": "Номер телефона",
   "phoneHint": "+7 (7XX) XXX-XX-XX",

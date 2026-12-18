@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ru, this message translates to:
-  /// **'Сообщи'**
+  /// **'eskert.kz'**
   String get appName;
 
   /// No description provided for @navFeed.
@@ -235,7 +235,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Вход в Сообщи'**
+  /// **'Вход в eskert.kz'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.

@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/models/changelog_entry.dart';
-import 'package:soobshi/services/changelog_service.dart';
-import 'package:soobshi/services/storage_service.dart';
-import 'package:soobshi/services/version_utils.dart';
-import 'package:soobshi/services/whats_new.dart';
+import 'package:eskert/models/changelog_entry.dart';
+import 'package:eskert/services/changelog_service.dart';
+import 'package:eskert/services/storage_service.dart';
+import 'package:eskert/services/version_utils.dart';
+import 'package:eskert/services/whats_new.dart';
 
 ChangelogService fake() => ChangelogService(
   loader: () async => jsonEncode([

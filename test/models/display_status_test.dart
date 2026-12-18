@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/theme/app_theme.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/theme/app_theme.dart';
 
 // Контраст двух цветов по WCAG (фон непрозрачный).
 double contrast(Color a, Color b) {

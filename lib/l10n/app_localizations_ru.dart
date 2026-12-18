@@ -10,7 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appName => 'Сообщи';
+  String get appName => 'eskert.kz';
 
   @override
   String get navFeed => 'Лента';
@@ -136,7 +136,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get loginTitle => 'Вход в Сообщи';
+  String get loginTitle => 'Вход в eskert.kz';
 
   @override
   String get loginSubtitle => 'Введите номер телефона и пароль';

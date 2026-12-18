@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/services/status_simulator.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/services/status_simulator.dart';
 
 import '../fakes.dart';
 

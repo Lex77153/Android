@@ -27,8 +27,8 @@ const List<LocalizationsDelegate<dynamic>> _delegates = [
   GlobalCupertinoLocalizations.delegate,
 ];
 
-class SoobshiApp extends StatelessWidget {
-  const SoobshiApp({super.key});
+class EskertApp extends StatelessWidget {
+  const EskertApp({super.key});
 
   @override
   Widget build(BuildContext context) {

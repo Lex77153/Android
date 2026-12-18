@@ -1,4 +1,4 @@
-# Как устроено «Сообщи»
+# Как устроено eskert.kz
 
 Шпаргалка к защите: из каких частей состоит приложение, как они связаны и где в коде лежит каждый критерий.
 
@@ -93,7 +93,7 @@ flowchart TD
 sequenceDiagram
     participant M as main()
     participant St as StorageService
-    participant A as SoobshiApp (app.dart)
+    participant A as EskertApp (app.dart)
     participant P as Провайдеры аккаунта
     participant U as Экран
 

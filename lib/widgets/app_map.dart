@@ -36,7 +36,7 @@ class AppMap extends StatelessWidget {
         if (loadTiles)
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'kz.soobshi.soobshi',
+            userAgentPackageName: 'kz.eskert.app',
           ),
         MarkerLayer(markers: markers),
         // Атрибуция OpenStreetMap обязательна по лицензии.

@@ -1,9 +1,9 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/providers/my_reports_provider.dart';
-import 'package:soobshi/services/storage_service.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/providers/my_reports_provider.dart';
+import 'package:eskert/services/storage_service.dart';
 
 import '../fakes.dart';
 

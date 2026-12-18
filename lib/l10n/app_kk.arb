@@ -1,7 +1,7 @@
 {
   "@@locale": "kk",
 
-  "appName": "Сообщи",
+  "appName": "eskert.kz",
 
   "navFeed": "Лента",
   "navNews": "Жаңалықтар",
@@ -28,7 +28,7 @@
   "fixedInCapital": "{count, plural, one{{count} күнде жөнделді} other{{count} күнде жөнделді}}",
   "overdueAgo": "{count, plural, one{Мерзімі {count} күн бұрын өтті} other{Мерзімі {count} күн бұрын өтті}}",
 
-  "loginTitle": "«Сообщи» қолданбасына кіру",
+  "loginTitle": "eskert.kz қолданбасына кіру",
   "loginSubtitle": "Телефон нөмірі мен құпиясөзді енгізіңіз",
   "phoneLabel": "Телефон нөмірі",
   "phoneHint": "+7 (7XX) XXX-XX-XX",

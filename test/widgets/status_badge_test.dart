@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/l10n/l10n.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/widgets/status_badge.dart';
+import 'package:eskert/l10n/l10n.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/widgets/status_badge.dart';
 
 import 'test_app.dart';
 

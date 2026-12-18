@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/citizen_profile.dart';
+import 'package:eskert/models/citizen_profile.dart';
 
 void main() {
   test('toJson и fromJson', () {

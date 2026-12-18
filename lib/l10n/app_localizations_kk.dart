@@ -10,7 +10,7 @@ class AppLocalizationsKk extends AppLocalizations {
   AppLocalizationsKk([String locale = 'kk']) : super(locale);
 
   @override
-  String get appName => 'Сообщи';
+  String get appName => 'eskert.kz';
 
   @override
   String get navFeed => 'Лента';
@@ -124,7 +124,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get loginTitle => '«Сообщи» қолданбасына кіру';
+  String get loginTitle => 'eskert.kz қолданбасына кіру';
 
   @override
   String get loginSubtitle => 'Телефон нөмірі мен құпиясөзді енгізіңіз';

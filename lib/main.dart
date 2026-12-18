@@ -33,7 +33,7 @@ Future<void> main() async {
         Provider<LocationService>(create: (_) => GeoLocationService()),
         ChangeNotifierProvider(create: (_) => AuthProvider(storage)),
       ],
-      child: const SoobshiApp(),
+      child: const EskertApp(),
     ),
   );
 }

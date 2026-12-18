@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:soobshi/providers/locale_provider.dart';
-import 'package:soobshi/screens/main_screen.dart';
+import 'package:eskert/providers/locale_provider.dart';
+import 'package:eskert/screens/main_screen.dart';
 
 import 'test_app.dart';
 

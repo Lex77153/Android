@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/providers/my_reports_provider.dart';
-import 'package:soobshi/screens/main_screen.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/providers/my_reports_provider.dart';
+import 'package:eskert/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../fakes.dart';

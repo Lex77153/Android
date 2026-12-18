@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
 
-  "appName": "Soobshi",
+  "appName": "eskert.kz",
 
   "navFeed": "Feed",
   "navNews": "News",
@@ -28,7 +28,7 @@
   "fixedInCapital": "Fixed in {count, plural, one{{count} day} other{{count} days}}",
   "overdueAgo": "Deadline passed {count, plural, one{{count} day} other{{count} days}} ago",
 
-  "loginTitle": "Sign in to Soobshi",
+  "loginTitle": "Sign in to eskert.kz",
   "loginSubtitle": "Enter your phone number and password",
   "phoneLabel": "Phone number",
   "phoneHint": "+7 (7XX) XXX-XX-XX",

@@ -1,4 +1,4 @@
-package kz.soobshi.soobshi
+package kz.eskert.app
 
 import io.flutter.embedding.android.FlutterActivity
 
