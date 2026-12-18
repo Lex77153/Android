@@ -80,6 +80,35 @@ void main() {
     );
   });
 
+  test(
+    'аккаунт без языка наследует язык экрана входа и сохраняет его',
+    () async {
+      SharedPreferences.setMockInitialValues({'locale_guest': 'kk'});
+      final storage = await StorageService.create();
+      expect(LocaleProvider(storage, 'daniel').locale, const Locale('kk'));
+      expect(storage.loadLocale('daniel'), 'kk');
+    },
+  );
+
+  test('сохранённый язык аккаунта важнее языка экрана входа', () async {
+    SharedPreferences.setMockInitialValues({
+      'locale_guest': 'kk',
+      'locale_almazbek': 'en',
+    });
+    final storage = await StorageService.create();
+    expect(LocaleProvider(storage, 'almazbek').locale, const Locale('en'));
+    expect(storage.loadLocale('almazbek'), 'en');
+  });
+
+  test(
+    'нет ни своего языка, ни языка входа: русский, ничего не пишется',
+    () async {
+      final storage = await StorageService.create();
+      expect(LocaleProvider(storage, 'daniel').locale, const Locale('ru'));
+      expect(storage.loadLocale('daniel'), isNull);
+    },
+  );
+
   test('названия языков — на самих языках', () {
     expect(LocaleProvider.nativeName(const Locale('kk')), 'Қазақша');
     expect(LocaleProvider.nativeName(const Locale('ru')), 'Русский');

@@ -139,6 +139,46 @@ void main() {
     expect(find.byType(MainScreen), findsNothing);
   });
 
+  testWidgets('вход: аккаунт без языка берёт язык экрана входа (kk)', (
+    tester,
+  ) async {
+    final env = await pumpApp(tester, loggedIn: false);
+    await tester.tap(find.byKey(const Key('login_language_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('language_kk')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('login_phone')),
+      '+77077777777',
+    );
+    await tester.enterText(find.byKey(const Key('login_password')), '123');
+    await tester.tap(find.byKey(const Key('login_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(find.text('Қабылданды'), findsWidgets);
+    expect(env.storage.loadLocale('daniel'), 'kk');
+  });
+
+  testWidgets('вход: аккаунт с сохранённым en остаётся на en', (tester) async {
+    await pumpApp(
+      tester,
+      loggedIn: false,
+      prefs: {'locale_guest': 'kk', 'locale_almazbek': 'en'},
+    );
+    await tester.enterText(
+      find.byKey(const Key('login_phone')),
+      '+77012345678',
+    );
+    await tester.enterText(find.byKey(const Key('login_password')), '456');
+    await tester.tap(find.byKey(const Key('login_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(find.text('Accepted'), findsWidgets);
+  });
+
   testWidgets('приветствие берёт имя из firstName, а не первое слово ФИО', (
     tester,
   ) async {

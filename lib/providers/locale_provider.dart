@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 
 // Язык интерфейса. Свой у каждого аккаунта (ключ «locale_<id>»), хранится на диске
-// и читается до первого кадра, как тема. По умолчанию — русский.
+// и читается до первого кадра, как тема. Аккаунт без сохранённого языка берёт язык
+// экрана входа («locale_guest») и сохраняет его себе; русский — только если нет ни того, ни другого.
 class LocaleProvider extends ChangeNotifier {
   // Для экрана входа, когда никто не вошёл: общий ключ «locale_guest».
   static const String guestId = 'guest';
@@ -26,7 +27,19 @@ class LocaleProvider extends ChangeNotifier {
   Locale _locale;
 
   LocaleProvider(this._storage, this._userId)
-    : _locale = _fromCode(_storage.loadLocale(_userId));
+    : _locale = _initial(_storage, _userId);
+
+  // Свой сохранённый язык важнее. Если его нет, аккаунт наследует язык, выбранный
+  // на экране входа, и записывает его как свой.
+  static Locale _initial(StorageService storage, String userId) {
+    final own = storage.loadLocale(userId);
+    if (own != null || userId == guestId) return _fromCode(own);
+    final guest = storage.loadLocale(guestId);
+    if (guest == null) return russian;
+    final locale = _fromCode(guest);
+    storage.saveLocale(userId, locale.languageCode);
+    return locale;
+  }
 
   // Неизвестный или повреждённый код -> русский.
   static Locale _fromCode(String? code) => supported.firstWhere(

@@ -208,7 +208,7 @@ flowchart LR
 | 12 | Поиск с debounce 400 мс | [reports_provider.dart:87](../lib/providers/reports_provider.dart) |
 | 13 | Иконка и экран загрузки | `assets/icon/`, настройки в конце [pubspec.yaml](../pubspec.yaml), рисует [tool/generate_icon.dart](../tool/generate_icon.dart) |
 | 13а | Три языка: ARB + `gen_l10n` | [l10n.yaml](../l10n.yaml), [lib/l10n/app_ru.arb](../lib/l10n/app_ru.arb) (шаблон), `app_kk.arb`, `app_en.arb`; плюралы — [app_ru.arb:24](../lib/l10n/app_ru.arb) |
-| 13б | Смена языка без перезапуска | [locale_provider.dart:39](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:97](../lib/app.dart) и [app.dart:121](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:95](../lib/services/storage_service.dart) (язык на диске) |
+| 13б | Смена языка без перезапуска | [locale_provider.dart:52](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:97](../lib/app.dart) и [app.dart:121](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:95](../lib/services/storage_service.dart) (язык на диске) |
 | 13в | Сервисы без готовых текстов | коды `ApiError` ([api_service.dart:11](../lib/services/api_service.dart)) и `CaptureProblem`; перевод кодов — [l10n.dart:41](../lib/l10n/l10n.dart), [l10n.dart:51](../lib/l10n/l10n.dart) |
 | 14 | Тесты | папка `test/`, запуск `flutter analyze` и `flutter test` |
 | 15 | README и документация | [README.md](../README.md), этот файл |
