@@ -218,6 +218,26 @@ class Report {
     );
   }
 
+  // Человеческий номер вместо сырого id: «r001» -> 1001; у своих
+  // («my<миллисекунды>») — стабильное 6-значное число из последних цифр id.
+  int get number {
+    final digits = id.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) {
+      // Нет цифр: стабильный хеш строки (String.hashCode между запусками разный).
+      var h = 0;
+      for (final c in id.codeUnits) {
+        h = (h * 31 + c) % 900000;
+      }
+      return 100000 + h;
+    }
+    final tail = digits.length > 6
+        ? digits.substring(digits.length - 6)
+        : digits;
+    final n = int.parse(tail);
+    if (isMine) return 100000 + n % 900000;
+    return 1000 + n;
+  }
+
   DateTime get deadline => createdAt.add(kReportDeadline);
 
   bool get isActive => status != ReportStatus.fixed;
@@ -241,6 +261,14 @@ class Report {
   }
 
   bool isOverdueAt(DateTime now) => isActive && now.isAfter(deadline);
+
+  // На сколько дней просрочено (минимум 1).
+  int get daysOverdue => daysOverdueAt(DateTime.now());
+
+  int daysOverdueAt(DateTime now) {
+    final days = now.difference(deadline).inDays;
+    return days < 1 ? 1 : days;
+  }
 
   // За сколько дней исправлено (для исправленных), минимум 1.
   int get daysToFix {

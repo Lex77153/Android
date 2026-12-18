@@ -78,7 +78,14 @@ class ReportCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text('№ ${reportNumber(report)}', style: small),
+                        Flexible(
+                          child: Text(
+                            '№ ${report.number}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: small,
+                          ),
+                        ),
                         if (report.isMine) ...[
                           const SizedBox(width: 8),
                           const _MineMark(),

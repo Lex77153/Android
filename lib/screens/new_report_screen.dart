@@ -182,7 +182,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
       builder: (_) => AlertDialog(
         title: const Text('Обращение принято'),
         content: Text(
-          'Обращение №${reportNumber(report)} принято, '
+          'Обращение №${report.number} принято, '
           'срок до ${formatDate(report.deadline)}.',
         ),
         actions: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // Все цвета приложения в одном месте. Стиль «госприложения»:
 // белые экраны, тонкие рамки, один основной синий цвет.
@@ -57,6 +58,16 @@ class AppColors {
 class AppTheme {
   // Один шрифт на всё приложение: Manrope (заголовки — w700/w800).
   static const String fontFamily = 'Manrope';
+
+  // Значки строки состояния: тёмные на светлой теме, светлые на тёмной.
+  static SystemUiOverlayStyle overlayStyle(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    );
+  }
 
   static ThemeData light() => _build(Brightness.light);
 
@@ -122,6 +133,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
+        systemOverlayStyle: overlayStyle(brightness),
         shape: Border(bottom: BorderSide(color: border)),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,

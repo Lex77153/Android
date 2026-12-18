@@ -165,14 +165,14 @@ flowchart TD
 | 1 | Папки models / providers / screens / widgets / services / theme | `lib/` (дерево выше) |
 | 2 | 3+ экранов через `Navigator.push` | [report_card.dart:18](../lib/widgets/report_card.dart), [main_screen.dart:41](../lib/screens/main_screen.dart), [profile_screen.dart:120](../lib/screens/profile_screen.dart) |
 | 3 | Hero-анимация (фото обращения) | [report_photo.dart:38](../lib/widgets/report_photo.dart) |
-| 4 | Карусель на `PageView` | [home_screen.dart:240](../lib/screens/home_screen.dart) |
-| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:28](../lib/screens/home_screen.dart) |
+| 4 | Карусель на `PageView` | [home_screen.dart:262](../lib/screens/home_screen.dart) |
+| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:46](../lib/screens/home_screen.dart) |
 | 6 | Provider + `ChangeNotifier` | [main.dart:20](../lib/main.dart), [app.dart:38](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart) и остальные в `providers/` |
-| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:24](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:30](../lib/screens/home_screen.dart), [home_screen.dart:65](../lib/screens/home_screen.dart) (read) |
+| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:25](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:48](../lib/screens/home_screen.dart), [home_screen.dart:87](../lib/screens/home_screen.dart) (read) |
 | 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:168](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:51](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
 | 8 | HTTP GET с таймаутом 10 с | [api_service.dart:38](../lib/services/api_service.dart) |
 | 8 | `(json['lat'] as num).toDouble()` | [report.dart:169](../lib/models/report.dart) |
-| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:51–69](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
+| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:73–91](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
 | 9 | Понятные ошибки сети | [api_service.dart:40–68](../lib/services/api_service.dart) (код ≠ 200, `SocketException`, `ClientException`, `TimeoutException`, `FormatException`, `TypeError`) |
 | 10 | Тема читается до `runApp()` | [main.dart:15](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:11–12](../lib/providers/theme_provider.dart) |
 | 11 | `jsonEncode` на диск | [storage_service.dart:70](../lib/services/storage_service.dart) (обращения), [storage_service.dart:88](../lib/services/storage_service.dart) (поддержанные), [storage_service.dart:107](../lib/services/storage_service.dart) (профиль) |

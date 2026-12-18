@@ -22,7 +22,7 @@ class DeadlineBar extends StatelessWidget {
       color = DisplayStatus.fixed.accent(brightness);
       value = 1;
     } else if (report.isOverdue) {
-      text = 'Срок исправления истёк (просрочено)';
+      text = 'Срок истёк ${report.daysOverdue} дн. назад';
       color = DisplayStatus.overdue.accent(brightness);
       value = 1;
     } else {

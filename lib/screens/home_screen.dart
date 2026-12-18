@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/report.dart';
@@ -24,18 +25,39 @@ class HomeScreen extends StatelessWidget {
     final reports = context.watch<ReportsProvider>();
     final pad = sidePadding(context);
 
-    return Scaffold(
-      body: RefreshIndicator(
-        // Потянули вниз — загрузили ленту заново.
-        onRefresh: () => context.read<ReportsProvider>().load(),
-        edgeOffset: MediaQuery.paddingOf(context).top,
-        // Все три состояния — внутри прокручиваемого списка,
-        // поэтому «потянуть для обновления» работает и при ошибке.
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            const SliverToBoxAdapter(child: _Header()),
-            ..._body(context, reports, pad),
+    final theme = Theme.of(context);
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayStyle(theme.brightness),
+      child: Scaffold(
+        body: Column(
+          children: [
+            // Сплошная полоса под строкой состояния: часы и значки всегда на
+            // ровном фоне, а лента прокручивается ниже неё.
+            Container(
+              height: MediaQuery.paddingOf(context).top,
+              color: theme.colorScheme.surface,
+            ),
+            Expanded(
+              // Верхний отступ уже занят полосой выше.
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: RefreshIndicator(
+                  // Потянули вниз — загрузили ленту заново.
+                  onRefresh: () => context.read<ReportsProvider>().load(),
+                  // Все три состояния — внутри прокручиваемого списка,
+                  // поэтому «потянуть для обновления» работает и при ошибке.
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      const SliverToBoxAdapter(child: _Header()),
+                      ..._body(context, reports, pad),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

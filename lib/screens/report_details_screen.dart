@@ -33,7 +33,7 @@ class ReportDetailsScreen extends StatelessWidget {
     final pad = sidePadding(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('Обращение №${reportNumber(r)}')),
+      appBar: AppBar(title: Text('Обращение №${r.number}')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(pad, 16, pad, 24),
         children: [

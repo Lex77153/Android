@@ -138,4 +138,44 @@ void main() {
       expect(fixed.isOverdueAt(DateTime(2026, 7, 1)), isFalse);
     });
   });
+
+  group('Report.number и daysOverdueAt', () {
+    Report make(String id, {bool mine = false}) => Report(
+      id: id,
+      category: ReportCategory.road,
+      description: 'd',
+      address: 'a',
+      lat: 0,
+      lng: 0,
+      createdAt: now,
+      isMine: mine,
+    );
+
+    test('городские: r001 -> 1001, r1 -> 1001, r024 -> 1024', () {
+      expect(make('r001').number, 1001);
+      expect(make('r1').number, 1001);
+      expect(make('r024').number, 1024);
+    });
+
+    test('свои: стабильное 6-значное число', () {
+      final r = make('my1781234567890', mine: true);
+      expect(r.number, make('my1781234567890', mine: true).number);
+      expect(r.number, inInclusiveRange(100000, 999999));
+      expect(make('my1781234567891', mine: true).number, isNot(r.number));
+    });
+
+    test('id без цифр даёт стабильное число', () {
+      expect(make('abc').number, make('abc').number);
+      expect(make('abc').number, inInclusiveRange(100000, 999999));
+    });
+
+    test('daysOverdueAt: минимум 1, дальше считает дни', () {
+      final r = make('r1');
+      expect(r.daysOverdueAt(r.deadline.add(const Duration(hours: 3))), 1);
+      expect(
+        r.daysOverdueAt(r.deadline.add(const Duration(days: 3, hours: 2))),
+        3,
+      );
+    });
+  });
 }

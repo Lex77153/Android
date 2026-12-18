@@ -18,20 +18,14 @@ String timeAgo(DateTime d, {DateTime? now}) {
   return '${diff.inDays} дн. назад';
 }
 
-// Номер обращения: у своих — последние 6 цифр id, у городских — сам id.
-String reportNumber(Report r) {
-  final digits = r.id.replaceAll(RegExp(r'\D'), '');
-  if (r.isMine && digits.length > 6) return digits.substring(digits.length - 6);
-  return r.id;
-}
-
 // Координаты одной строкой.
 String formatCoords(double lat, double lng) =>
     '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}';
 
-// Подпись срока: «осталось 3 дн.» / «просрочено» / «исправлено за 2 дн.».
+// Подпись срока: «осталось 3 дн.» / «на 2 дн.» (просрочено; слово «Просрочено»
+// уже есть в бейдже) / «исправлено за 2 дн.».
 String deadlineText(Report r) {
   if (!r.isActive) return 'исправлено за ${r.daysToFix} дн.';
-  if (r.isOverdue) return 'просрочено';
+  if (r.isOverdue) return 'на ${r.daysOverdue} дн.';
   return 'осталось ${r.daysLeft} дн.';
 }
