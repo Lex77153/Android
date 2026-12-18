@@ -90,67 +90,77 @@ class _MainScreenState extends State<MainScreen> {
         onPressed: _openNewReport,
         child: const Icon(Icons.photo_camera, size: 28),
       ),
-      bottomNavigationBar: BottomAppBar(
-        height: 64,
-        padding: EdgeInsets.zero,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 6,
-        color: Theme.of(context).colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
-        child: Row(
-          children: [
-            _NavItem(
-              key: const Key('tab_feed'),
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home,
-              label: context.l10n.navFeed,
-              selected: _index == MainTab.feed,
-              onTap: () => _goTo(MainTab.feed),
-            ),
-            _NavItem(
-              key: const Key('tab_news'),
-              icon: Icons.newspaper_outlined,
-              selectedIcon: Icons.newspaper,
-              label: context.l10n.navNews,
-              selected: _index == MainTab.news,
-              onTap: () => _goTo(MainTab.news),
-            ),
-            // Место под синюю кнопку; подпись «Сообщить» — под ней.
-            Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    context.l10n.navReport,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
+      // Подписи меню не растём дальше 1.3: у панели фиксированная высота.
+      bottomNavigationBar: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.3),
+        ),
+        child: BottomAppBar(
+          height: 64,
+          padding: EdgeInsets.zero,
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 6,
+          color: Theme.of(context).colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+          child: Row(
+            children: [
+              _NavItem(
+                key: const Key('tab_feed'),
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home,
+                label: context.l10n.navFeed,
+                selected: _index == MainTab.feed,
+                onTap: () => _goTo(MainTab.feed),
+              ),
+              _NavItem(
+                key: const Key('tab_news'),
+                icon: Icons.newspaper_outlined,
+                selectedIcon: Icons.newspaper,
+                label: context.l10n.navNews,
+                selected: _index == MainTab.news,
+                onTap: () => _goTo(MainTab.news),
+              ),
+              // Место под синюю кнопку; подпись «Сообщить» — под ней.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        context.l10n.navReport,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            _NavItem(
-              key: const Key('tab_mine'),
-              icon: Icons.assignment_outlined,
-              selectedIcon: Icons.assignment,
-              label: context.l10n.navMine,
-              selected: _index == MainTab.mine,
-              badge: active,
-              onTap: () => _goTo(MainTab.mine),
-            ),
-            _NavItem(
-              key: const Key('tab_profile'),
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
-              label: context.l10n.navProfile,
-              selected: _index == MainTab.profile,
-              onTap: () => _goTo(MainTab.profile),
-            ),
-          ],
+              _NavItem(
+                key: const Key('tab_mine'),
+                icon: Icons.assignment_outlined,
+                selectedIcon: Icons.assignment,
+                label: context.l10n.navMine,
+                selected: _index == MainTab.mine,
+                badge: active,
+                onTap: () => _goTo(MainTab.mine),
+              ),
+              _NavItem(
+                key: const Key('tab_profile'),
+                icon: Icons.person_outline,
+                selectedIcon: Icons.person,
+                label: context.l10n.navProfile,
+                selected: _index == MainTab.profile,
+                onTap: () => _goTo(MainTab.profile),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -181,28 +191,38 @@ class _NavItem extends StatelessWidget {
     final color = selected
         ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.onSurfaceVariant;
+    final l = context.l10n;
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Badge(
-              isLabelVisible: badge > 0,
-              label: Text('$badge'),
-              child: Icon(selected ? selectedIcon : icon, color: color),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 11,
-                color: color,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: badge > 0 ? '$label, ${l.semActiveReports(badge)}' : label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Badge(
+                isLabelVisible: badge > 0,
+                label: Text('$badge'),
+                child: Icon(selected ? selectedIcon : icon, color: color),
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: color,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

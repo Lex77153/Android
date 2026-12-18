@@ -256,7 +256,20 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   for (final c in ReportCategory.values)
                     ChoiceChip(
                       key: Key('category_${c.name}'),
-                      avatar: Icon(c.icon, size: 18),
+                      // Без галочки: она налезала на иконку (особенно в тёмной теме);
+                      // выбор виден по цвету, рамке и иконке.
+                      showCheckmark: false,
+                      side: _category == c
+                          ? BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
+                              width: 1.5,
+                            )
+                          : null,
+                      avatar: Icon(
+                        c.icon,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                       label: Text(c.label(context.l10n)),
                       selected: _category == c,
                       onSelected: (_) => setState(() => _category = c),
@@ -552,9 +565,11 @@ class _StepTitle extends StatelessWidget {
             child: Text('$number', style: const TextStyle(fontSize: 12)),
           ),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
           ),
         ],
       ),

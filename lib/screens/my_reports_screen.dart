@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,8 +28,8 @@ class MyReportsScreen extends StatelessWidget {
           title: Text(context.l10n.myReportsTitle),
           bottom: TabBar(
             tabs: [
-              Tab(text: context.l10n.tabActive(mine.activeCount)),
-              Tab(text: context.l10n.tabFixed(mine.fixedCount)),
+              _tab(context, context.l10n.tabActive(mine.activeCount)),
+              _tab(context, context.l10n.tabFixed(mine.fixedCount)),
             ],
           ),
         ),
@@ -48,6 +50,24 @@ class MyReportsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// Вкладка: при крупном шрифте подпись переносится на вторую строку,
+// а высота вкладки растёт, чтобы текст не обрезался.
+Tab _tab(BuildContext context, String text) {
+  final height = math.max(
+    46.0,
+    MediaQuery.textScalerOf(context).scale(14) * 2.6 + 12,
+  );
+  return Tab(
+    height: height,
+    child: Text(
+      text,
+      maxLines: 2,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
 }
 
 class _List extends StatelessWidget {

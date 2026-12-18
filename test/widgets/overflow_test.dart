@@ -49,7 +49,6 @@ void main() {
       // Экран обращения и новое обращение.
       await tester.tap(find.byKey(const Key('tab_feed')));
       await tester.pump();
-      await tester.tap(find.byType(ListView).first, warnIfMissed: false);
       await tester.tap(find.byKey(const Key('report_fab')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
