@@ -9,10 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_map: ^8.4.0
   geocoding: ^5.1.0
   geolocator: ^14.2.0
   http: ^1.7.0
+  intl: ^0.20.3
   image_picker: ^1.2.4
   latlong2: ^0.10.1
   path_provider: ^2.1.7
@@ -30,6 +33,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/icon/app_icon.png
