@@ -27,7 +27,11 @@ class NewsService {
   // Клиент можно подменить в тестах (MockClient).
   NewsService({http.Client? client}) : _client = client ?? http.Client();
 
-  Future<List<NewsItem>> fetch(String languageCode) async {
+  Future<List<NewsItem>> fetch(String languageCode) async =>
+      parse(await fetchRaw(languageCode));
+
+  // Сырой текст RSS (его же сохраняем в кэш).
+  Future<String> fetchRaw(String languageCode) async {
     try {
       final response = await _client
           .get(Uri.parse(feedUrl(languageCode)))
@@ -35,7 +39,7 @@ class NewsService {
       if (response.statusCode != 200) {
         throw ApiException(ApiError.server, response.statusCode);
       }
-      return parse(utf8.decode(response.bodyBytes));
+      return utf8.decode(response.bodyBytes);
     } on ApiException {
       rethrow;
     } on SocketException {

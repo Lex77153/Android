@@ -74,13 +74,17 @@ class EskertApp extends StatelessWidget {
         ),
         // Новости Tengrinews: грузятся при первом открытии вкладки.
         ChangeNotifierProvider(
-          create: (ctx) => NewsProvider(ctx.read<NewsService>()),
+          create: (ctx) => NewsProvider(
+            ctx.read<NewsService>(),
+            cache: ctx.read<StorageService>(),
+          ),
         ),
         // Лента города знает про свои обращения и сразу загружается.
         ChangeNotifierProvider(
           create: (ctx) => ReportsProvider(
             ctx.read<ApiService>(),
             mine: ctx.read<MyReportsProvider>(),
+            cache: ctx.read<StorageService>(),
           )..load(),
         ),
       ],

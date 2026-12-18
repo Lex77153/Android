@@ -151,5 +151,19 @@
   "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
   "whatsNewGotIt": "Got it",
   "aboutApp": "About the app · version {version}",
-  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}},
+
+  "offlineBanner": "No internet · showing data from {date}",
+  "@offlineBanner": {"placeholders": {"date": {"type": "String"}}},
+  "semReportPhoto": "Report photo: {category}",
+  "@semReportPhoto": {"placeholders": {"category": {"type": "String"}}},
+  "semNewsImage": "News image",
+  "semStatus": "Status: {status}",
+  "@semStatus": {"placeholders": {"status": {"type": "String"}}},
+  "semActiveReports": "Active reports: {count}",
+  "@semActiveReports": {"placeholders": {"count": {"type": "int"}}},
+  "semSelected": "selected",
+  "semNotSelected": "not selected",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

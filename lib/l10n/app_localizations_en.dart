@@ -496,4 +496,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String aboutApp(String version) {
     return 'About the app · version $version';
   }
+
+  @override
+  String offlineBanner(String date) {
+    return 'No internet · showing data from $date';
+  }
+
+  @override
+  String semReportPhoto(String category) {
+    return 'Report photo: $category';
+  }
+
+  @override
+  String get semNewsImage => 'News image';
+
+  @override
+  String semStatus(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String semActiveReports(int count) {
+    return 'Active reports: $count';
+  }
+
+  @override
+  String get semSelected => 'selected';
+
+  @override
+  String get semNotSelected => 'not selected';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

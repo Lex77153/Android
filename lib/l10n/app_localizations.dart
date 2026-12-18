@@ -885,6 +885,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'О приложении · версия {version}'**
   String aboutApp(String version);
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет интернета · показаны данные от {date}'**
+  String offlineBanner(String date);
+
+  /// No description provided for @semReportPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото обращения: {category}'**
+  String semReportPhoto(String category);
+
+  /// No description provided for @semNewsImage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изображение к новости'**
+  String get semNewsImage;
+
+  /// No description provided for @semStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус: {status}'**
+  String semStatus(String status);
+
+  /// No description provided for @semActiveReports.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных обращений: {count}'**
+  String semActiveReports(int count);
+
+  /// No description provided for @semSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'выбрана'**
+  String get semSelected;
+
+  /// No description provided for @semNotSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'не выбрана'**
+  String get semNotSelected;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать пароль'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть пароль'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

@@ -171,5 +171,19 @@
   "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
   "whatsNewGotIt": "Понятно",
   "aboutApp": "О приложении · версия {version}",
-  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}},
+
+  "offlineBanner": "Нет интернета · показаны данные от {date}",
+  "@offlineBanner": {"placeholders": {"date": {"type": "String"}}},
+  "semReportPhoto": "Фото обращения: {category}",
+  "@semReportPhoto": {"placeholders": {"category": {"type": "String"}}},
+  "semNewsImage": "Изображение к новости",
+  "semStatus": "Статус: {status}",
+  "@semStatus": {"placeholders": {"status": {"type": "String"}}},
+  "semActiveReports": "Активных обращений: {count}",
+  "@semActiveReports": {"placeholders": {"count": {"type": "int"}}},
+  "semSelected": "выбрана",
+  "semNotSelected": "не выбрана",
+  "showPassword": "Показать пароль",
+  "hidePassword": "Скрыть пароль"
 }

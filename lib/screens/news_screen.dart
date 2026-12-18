@@ -11,6 +11,7 @@ import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/layout.dart';
 import '../widgets/news_card.dart';
+import '../widgets/offline_banner.dart';
 
 // Вкладка «Новости»: переключатель «Новости Казахстана» / «Что нового в приложении».
 // Лента новостей — три состояния: загрузка -> список -> ошибка с «Повторить».
@@ -73,22 +74,11 @@ class _NewsScreenState extends State<NewsScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      SegmentedButton<int>(
+                      _Segments(
                         key: const Key('news_segments'),
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: 0,
-                            label: _SegmentLabel(l.newsTabNews),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            label: _SegmentLabel(l.newsTabChangelog),
-                          ),
-                        ],
-                        selected: {_segment},
-                        onSelectionChanged: (s) =>
-                            setState(() => _segment = s.first),
+                        labels: [l.newsTabNews, l.newsTabChangelog],
+                        selected: _segment,
+                        onChanged: (i) => setState(() => _segment = i),
                       ),
                     ],
                   ),
@@ -105,19 +95,80 @@ class _NewsScreenState extends State<NewsScreen> {
   }
 }
 
-class _SegmentLabel extends StatelessWidget {
-  final String text;
+// Переключатель из двух частей. Своя вёрстка вместо SegmentedButton: высота
+// растёт вместе с текстом, поэтому подписи не обрезаются при крупном шрифте.
+class _Segments extends StatelessWidget {
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
 
-  const _SegmentLabel(this.text);
+  const _Segments({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      maxLines: 2,
-      textAlign: TextAlign.center,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 13, height: 1.15),
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(24);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: AppColors.borderColor(scheme.brightness)),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == selected,
+                    excludeSemantics: true,
+                    label: labels[i],
+                    child: Material(
+                      color: i == selected
+                          ? AppColors.tileColor(scheme.brightness)
+                          : Colors.transparent,
+                      child: InkWell(
+                        onTap: () => onChanged(i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
+                          ),
+                          child: Center(
+                            child: Text(
+                              labels[i],
+                              maxLines: 3,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.15,
+                                fontWeight: i == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: i == selected
+                                    ? scheme.primary
+                                    : scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -153,6 +204,16 @@ class _NewsList extends StatelessWidget {
             ),
           ],
           LoadStatus.success => [
+            if (news.offlineSince != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+                  child: OfflineBanner(
+                    since: news.offlineSince!,
+                    onRetry: () => context.read<NewsProvider>().reload(),
+                  ),
+                ),
+              ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(pad, 12, pad, 4),

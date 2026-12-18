@@ -17,6 +17,8 @@ class StorageService {
   static const String localeKey = 'locale';
   // Общий для всех аккаунтов: версия, для которой уже показали «Что нового».
   static const String lastSeenVersionKey = 'last_seen_version';
+  // Начало ключей кэша ответов сервера.
+  static const String cachePrefix = 'cache_';
 
   final SharedPreferences _prefs;
 
@@ -137,4 +139,36 @@ class StorageService {
   Future<void> saveLastSeenVersion(String version) async {
     await _prefs.setString(lastSeenVersionKey, version);
   }
+
+  // Кэш ответов сервера (лента, новости): сырой текст и время сохранения.
+  // Данные общие для всех аккаунтов, поэтому ключ без id пользователя.
+  CachedData? loadCache(String name) {
+    try {
+      final text = _prefs.getString('$cachePrefix$name');
+      if (text == null) return null;
+      final map = jsonDecode(text) as Map<String, dynamic>;
+      return CachedData(
+        body: map['body'] as String,
+        savedAt: DateTime.parse(map['at'] as String),
+      );
+    } catch (_) {
+      // Повреждённый кэш равносилен его отсутствию.
+      return null;
+    }
+  }
+
+  Future<void> saveCache(String name, String body, DateTime savedAt) async {
+    await _prefs.setString(
+      '$cachePrefix$name',
+      jsonEncode({'at': savedAt.toIso8601String(), 'body': body}),
+    );
+  }
+}
+
+// Сохранённый ответ сервера и момент, когда он был получен.
+class CachedData {
+  final String body;
+  final DateTime savedAt;
+
+  const CachedData({required this.body, required this.savedAt});
 }

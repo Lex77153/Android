@@ -36,7 +36,11 @@ class ApiService {
   ApiService({http.Client? client, this.url = defaultUrl})
     : _client = client ?? http.Client();
 
-  Future<List<Report>> fetchReports({DateTime? now}) async {
+  Future<List<Report>> fetchReports({DateTime? now}) async =>
+      parse(await fetchRaw(), now: now);
+
+  // Сырой ответ сервера (его же сохраняем в кэш).
+  Future<String> fetchRaw() async {
     try {
       // Таймаут, чтобы приложение не ждало ответа бесконечно.
       final response = await _client
@@ -48,14 +52,7 @@ class ApiService {
       }
 
       // utf8.decode нужен, чтобы русские буквы не превратились в "кракозябры".
-      final data = jsonDecode(utf8.decode(response.bodyBytes)) as List;
-      final current = now ?? DateTime.now();
-      return data
-          .map(
-            (item) =>
-                Report.fromJson(item as Map<String, dynamic>, now: current),
-          )
-          .toList();
+      return utf8.decode(response.bodyBytes);
     } on ApiException {
       // Наша ошибка уже с кодом — пробрасываем как есть.
       rethrow;
@@ -68,6 +65,24 @@ class ApiService {
     } on TimeoutException {
       // Сервер не ответил за 10 секунд.
       throw const ApiException(ApiError.timeout);
+    } on FormatException {
+      // Тело ответа не декодируется как UTF-8.
+      throw const ApiException(ApiError.badFormat);
+    }
+  }
+
+  // Разбор JSON ленты. now — «текущий» момент для created_hours_ago
+  // (для кэша — время его сохранения).
+  static List<Report> parse(String body, {DateTime? now}) {
+    try {
+      final data = jsonDecode(body) as List;
+      final current = now ?? DateTime.now();
+      return data
+          .map(
+            (item) =>
+                Report.fromJson(item as Map<String, dynamic>, now: current),
+          )
+          .toList();
     } on FormatException {
       // Тело ответа не является корректным JSON.
       throw const ApiException(ApiError.badFormat);

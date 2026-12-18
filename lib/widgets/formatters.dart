@@ -23,3 +23,7 @@ String deadlineText(Report r, AppLocalizations l) {
   if (r.isOverdue) return l.overdueByLower(r.daysOverdue);
   return l.daysLeftLower(r.daysLeft);
 }
+
+// Короткая дата и время для плашки «нет интернета»: 18.12 21:40.
+String formatShortDateTime(DateTime d, String locale) =>
+    DateFormat.Md(locale).add_Hm().format(d);

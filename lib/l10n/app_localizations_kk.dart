@@ -497,4 +497,39 @@ class AppLocalizationsKk extends AppLocalizations {
   String aboutApp(String version) {
     return 'Қолданба туралы · $version нұсқасы';
   }
+
+  @override
+  String offlineBanner(String date) {
+    return 'Интернет жоқ · көрсетілген деректер: $date';
+  }
+
+  @override
+  String semReportPhoto(String category) {
+    return 'Өтініштің фотосы: $category';
+  }
+
+  @override
+  String get semNewsImage => 'Жаңалыққа арналған сурет';
+
+  @override
+  String semStatus(String status) {
+    return 'Мәртебесі: $status';
+  }
+
+  @override
+  String semActiveReports(int count) {
+    return 'Белсенді өтініштер: $count';
+  }
+
+  @override
+  String get semSelected => 'таңдалған';
+
+  @override
+  String get semNotSelected => 'таңдалмаған';
+
+  @override
+  String get showPassword => 'Құпиясөзді көрсету';
+
+  @override
+  String get hidePassword => 'Құпиясөзді жасыру';
 }

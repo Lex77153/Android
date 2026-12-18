@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/report.dart';
 import '../services/api_service.dart';
+import '../services/storage_service.dart';
 import 'my_reports_provider.dart';
 
 // Три состояния экрана ленты: загрузка -> список -> ошибка.
@@ -13,10 +14,17 @@ enum LoadStatus { loading, success, error }
 class ReportsProvider extends ChangeNotifier {
   final ApiService _api;
   final MyReportsProvider? _mine;
+  // Кэш последнего удачного ответа (null — без кэша, как в тестах).
+  final StorageService? _cache;
+
+  static const String cacheName = 'reports';
 
   LoadStatus _status = LoadStatus.loading;
   ApiException? _error;
   List<Report> _server = [];
+  // Показаны сохранённые данные, потому что загрузить свежие не удалось.
+  bool _offline = false;
+  DateTime? _dataTime;
 
   String _query = '';
   ReportCategory? _category;
@@ -29,7 +37,7 @@ class ReportsProvider extends ChangeNotifier {
 
   static String _categoryName(ReportCategory c) => c.name;
 
-  ReportsProvider(this._api, {this._mine}) {
+  ReportsProvider(this._api, {this._mine, this._cache}) {
     // Новое своё обращение или смена его статуса сразу видны в ленте.
     _mine?.addListener(notifyListeners);
   }
@@ -37,26 +45,55 @@ class ReportsProvider extends ChangeNotifier {
   LoadStatus get status => _status;
   // Ошибка последней загрузки (код, не текст: текст подбирает экран).
   ApiException? get error => _error;
+  // Время данных, если сейчас показан кэш (нет интернета); иначе null.
+  DateTime? get offlineSince => _offline ? _dataTime : null;
   String get query => _query;
   ReportCategory? get category => _category;
   ReportStatus? get statusFilter => _statusFilter;
 
   // Загрузка с сервера. Если список уже есть, при ошибке он остаётся
-  // на экране (pull-to-refresh не должен стирать ленту).
+  // на экране (pull-to-refresh не должен стирать ленту). Если списка нет,
+  // но есть кэш прошлой удачной загрузки — показываем его с плашкой
+  // «нет интернета»; ошибка — только когда нет и кэша.
   Future<void> load() async {
     if (_server.isEmpty) {
       _status = LoadStatus.loading;
       notifyListeners();
     }
     try {
-      _server = await _api.fetchReports();
+      final body = await _api.fetchRaw();
+      final now = DateTime.now();
+      _server = ApiService.parse(body, now: now);
       _status = LoadStatus.success;
       _error = null;
+      _offline = false;
+      _dataTime = now;
+      await _cache?.saveCache(cacheName, body, now);
     } on ApiException catch (e) {
       _error = e;
-      if (_server.isEmpty) _status = LoadStatus.error;
+      if (_server.isEmpty) {
+        _restoreFromCache();
+      } else {
+        _offline = true;
+      }
     }
     notifyListeners();
+  }
+
+  void _restoreFromCache() {
+    final cached = _cache?.loadCache(cacheName);
+    if (cached != null) {
+      try {
+        _server = ApiService.parse(cached.body, now: cached.savedAt);
+        _status = LoadStatus.success;
+        _offline = true;
+        _dataTime = cached.savedAt;
+        return;
+      } on ApiException {
+        // Битый кэш — как будто его нет.
+      }
+    }
+    _status = LoadStatus.error;
   }
 
   // Все обращения: свои сверху, потом городские.

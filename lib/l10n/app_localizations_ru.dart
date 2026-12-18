@@ -507,4 +507,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String aboutApp(String version) {
     return 'О приложении · версия $version';
   }
+
+  @override
+  String offlineBanner(String date) {
+    return 'Нет интернета · показаны данные от $date';
+  }
+
+  @override
+  String semReportPhoto(String category) {
+    return 'Фото обращения: $category';
+  }
+
+  @override
+  String get semNewsImage => 'Изображение к новости';
+
+  @override
+  String semStatus(String status) {
+    return 'Статус: $status';
+  }
+
+  @override
+  String semActiveReports(int count) {
+    return 'Активных обращений: $count';
+  }
+
+  @override
+  String get semSelected => 'выбрана';
+
+  @override
+  String get semNotSelected => 'не выбрана';
+
+  @override
+  String get showPassword => 'Показать пароль';
+
+  @override
+  String get hidePassword => 'Скрыть пароль';
 }

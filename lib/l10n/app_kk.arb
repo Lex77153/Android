@@ -151,5 +151,19 @@
   "@whatsNewTitle": {"placeholders": {"version": {"type": "String"}}},
   "whatsNewGotIt": "Түсінікті",
   "aboutApp": "Қолданба туралы · {version} нұсқасы",
-  "@aboutApp": {"placeholders": {"version": {"type": "String"}}}
+  "@aboutApp": {"placeholders": {"version": {"type": "String"}}},
+
+  "offlineBanner": "Интернет жоқ · көрсетілген деректер: {date}",
+  "@offlineBanner": {"placeholders": {"date": {"type": "String"}}},
+  "semReportPhoto": "Өтініштің фотосы: {category}",
+  "@semReportPhoto": {"placeholders": {"category": {"type": "String"}}},
+  "semNewsImage": "Жаңалыққа арналған сурет",
+  "semStatus": "Мәртебесі: {status}",
+  "@semStatus": {"placeholders": {"status": {"type": "String"}}},
+  "semActiveReports": "Белсенді өтініштер: {count}",
+  "@semActiveReports": {"placeholders": {"count": {"type": "int"}}},
+  "semSelected": "таңдалған",
+  "semNotSelected": "таңдалмаған",
+  "showPassword": "Құпиясөзді көрсету",
+  "hidePassword": "Құпиясөзді жасыру"
 }

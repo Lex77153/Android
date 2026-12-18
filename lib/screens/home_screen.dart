@@ -12,6 +12,7 @@ import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/featured_card.dart';
 import '../widgets/layout.dart';
+import '../widgets/offline_banner.dart';
 import '../widgets/report_card.dart';
 import '../widgets/section_header.dart';
 
@@ -96,8 +97,19 @@ class HomeScreen extends StatelessWidget {
         break;
     }
 
+    final offline = reports.offlineSince;
     final list = reports.visible;
     return [
+      if (offline != null)
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(pad, 12, pad, 0),
+          sliver: SliverToBoxAdapter(
+            child: OfflineBanner(
+              since: offline,
+              onRetry: () => context.read<ReportsProvider>().load(),
+            ),
+          ),
+        ),
       SliverPadding(
         padding: EdgeInsets.fromLTRB(pad, 20, pad, 0),
         sliver: const SliverToBoxAdapter(child: _Categories()),
@@ -208,10 +220,12 @@ class _Categories extends StatelessWidget {
       children: [
         SectionHeader(title: context.l10n.categoriesTitle),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 92,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
+        // Высота плиток по тексту (без фиксированной), чтобы крупный шрифт
+        // не вызывал переполнения; список категорий прокручивается вбок.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final c in ReportCategory.values)
                 Padding(
@@ -262,7 +276,8 @@ class _FeaturedCarouselState extends State<_FeaturedCarousel> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 232,
+          // Выше при крупном шрифте: тексту под фото нужно больше места.
+          height: 232 + (MediaQuery.textScalerOf(context).scale(100) - 100),
           child: PageView.builder(
             key: const Key('featured_carousel'),
             controller: _controller,
@@ -312,6 +327,13 @@ class _StatusFilter extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
+                showCheckmark: false,
+                side: current == s
+                    ? BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 1.5,
+                      )
+                    : null,
                 label: Text(s?.label(context.l10n) ?? context.l10n.filterAll),
                 selected: current == s,
                 onSelected: (_) =>
