@@ -16,9 +16,15 @@ lib/
 ├── models/                    # ДАННЫЕ: как выглядит объект
 │   ├── report.dart            #   обращение, категория, статус, срок; fromJson / toJson
 │   ├── citizen_profile.dart   #   профиль гражданина
-│   └── account.dart           #   аккаунт: номер телефона, пароль, имя, тема
+│   ├── account.dart           #   аккаунт: номер телефона, пароль, имя, тема
+│   ├── news_item.dart         #   новость (RSS), разбор даты RFC-822, очистка анонса
+│   └── changelog_entry.dart   #   запись журнала изменений
 ├── services/                  # ВНЕШНИЙ МИР: сеть, диск, камера, GPS
 │   ├── api_service.dart       #   HTTP GET + понятные ошибки
+│   ├── news_service.dart      #   RSS Tengrinews.kz: GET + разбор XML
+│   ├── changelog_service.dart #   assets/changelog.json, AppInfo (версия)
+│   ├── whats_new.dart         #   показывать ли «Что нового» после обновления
+│   ├── version_utils.dart     #   сравнение версий по числам
 │   ├── storage_service.dart   #   SharedPreferences (диск): тема, язык, данные аккаунта
 │   ├── auth_service.dart      #   демо-аккаунты, проверка номера и пароля
 │   ├── phone_utils.dart       #   нормализация номера: 8707… -> 77077777777
@@ -32,13 +38,15 @@ lib/
 │   ├── my_reports_provider.dart  # свои обращения, статусы, число активных
 │   ├── supports_provider.dart    # поддержанные обращения
 │   ├── profile_provider.dart     # профиль
+│   ├── news_provider.dart        # новости: три состояния, смена языка
 │   ├── locale_provider.dart      # язык интерфейса
 │   └── theme_provider.dart       # тема
 ├── screens/                   # ЭКРАНЫ
 │   ├── login_screen.dart          # вход
-│   ├── main_screen.dart           # нижнее меню, 4 вкладки и кнопка «Сообщить»
+│   ├── main_screen.dart           # нижнее меню, 4 вкладки, «Что нового» после обновления и кнопка «Сообщить»
 │   ├── home_screen.dart           # лента: поиск, категории, карусель, список
-│   ├── map_screen.dart            # карта
+│   ├── news_screen.dart           # «Новости»: новости Казахстана и «Что нового»
+│   ├── changelog_screen.dart      # «Что нового» отдельным экраном (из профиля)
 │   ├── report_details_screen.dart # обращение, Hero, «Поддержать»
 │   ├── new_report_screen.dart     # новое обращение: камера, место, проверки
 │   ├── my_reports_screen.dart     # «Мои»
@@ -47,7 +55,8 @@ lib/
 └── widgets/                   # ДЕТАЛИ ЭКРАНОВ, которые повторяются
     ├── report_card.dart, featured_card.dart, category_tile.dart
     ├── report_photo.dart (Hero), status_badge.dart, status_timeline.dart, deadline_bar.dart
-    ├── app_map.dart, phone_formatter.dart (маска), section_header.dart, language_sheet.dart (выбор языка)
+    ├── app_map.dart (мини-карта в обращении), news_card.dart, changelog_view.dart, whats_new_sheet.dart
+    ├── phone_formatter.dart (маска), section_header.dart, language_sheet.dart (выбор языка)
     └── formatters.dart, layout.dart, empty_view.dart, error_view.dart
 ```
 
@@ -61,14 +70,17 @@ flowchart TD
     S --> AP["AuthProvider<br/>кто вошёл"]
     S --> RP["ReportsProvider<br/>лента, поиск, фильтры"]
     S --> UP["MyReportsProvider, SupportsProvider,<br/>ProfileProvider, ThemeProvider,<br/>LocaleProvider — свои у аккаунта"]
+    S --> NP["NewsProvider<br/>новости, смена языка"]
     S --> CS["CameraService, LocationService<br/>+ CaptureValidator"]
     AP --> AS["AuthService<br/>демо-аккаунты"]
     AP --> ST["StorageService<br/>SharedPreferences"]
     RP --> API["ApiService<br/>HTTP GET"]
+    NP --> NS["NewsService<br/>HTTP GET + XML"]
     RP -. "видит свои обращения" .-> UP
     UP --> ST
     UP --> SIM["status_simulator<br/>статус по возрасту"]
     API --> GH[("GitHub<br/>api/reports.json")]
+    NS --> TN[("Tengrinews.kz<br/>RSS на языке интерфейса")]
     CS --> HW[("Камера и GPS телефона")]
     ST --> D[("Диск устройства")]
 ```
@@ -87,7 +99,7 @@ sequenceDiagram
 
     M->>St: create() — читаем диск ДО runApp
     St-->>M: готово (аккаунт, тема, данные)
-    M->>A: runApp(MultiProvider: Storage, Api, Camera, Location, Auth)
+    M->>A: runApp(MultiProvider: Storage, Api, News, Changelog, AppInfo, Camera, Location, Auth)
     A->>A: watch AuthProvider: кто-то вошёл?
     alt никто не вошёл
         A->>U: LoginScreen
@@ -96,7 +108,7 @@ sequenceDiagram
     A->>P: MultiProvider(key: ValueKey(account.id))
     P->>St: тема, язык, профиль, поддержанные, свои обращения
     P->>P: ReportsProvider.load() — запрос ленты
-    A->>U: MainScreen: Лента · Карта · Сообщить · Мои · Профиль
+    A->>U: MainScreen: Лента · Новости · Сообщить · Мои · Профиль
 ```
 
 Тема и язык читаются с диска **до первого кадра**, поэтому тёмная тема не «мигает» светлой, а интерфейс сразу на нужном языке.
@@ -191,26 +203,26 @@ flowchart LR
 | № | Критерий | Где смотреть |
 |---|---|---|
 | 1 | Папки models / providers / screens / widgets / services / theme | `lib/` (дерево выше) |
-| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:19](../lib/widgets/report_card.dart), [main_screen.dart:42](../lib/screens/main_screen.dart), [profile_screen.dart:125](../lib/screens/profile_screen.dart) |
+| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:19](../lib/widgets/report_card.dart), [main_screen.dart:63](../lib/screens/main_screen.dart), [profile_screen.dart:127](../lib/screens/profile_screen.dart) (редактирование), [profile_screen.dart:173](../lib/screens/profile_screen.dart) («О приложении» → `ChangelogScreen`) |
 | 3 | Hero-анимация (фото обращения) | [report_photo.dart:38](../lib/widgets/report_photo.dart) |
 | 4 | Карусель на `PageView` | [home_screen.dart:264](../lib/screens/home_screen.dart) |
-| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:50](../lib/screens/home_screen.dart) |
-| 6 | Provider + `ChangeNotifier` | [main.dart:20](../lib/main.dart), [app.dart:50](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart) и остальные в `providers/` |
-| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:26](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:52](../lib/screens/home_screen.dart), [home_screen.dart:91](../lib/screens/home_screen.dart) (read) |
-| 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:169](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:52](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
-| 8 | HTTP GET с таймаутом 10 с | [api_service.dart:44](../lib/services/api_service.dart) |
+| 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:50](../lib/screens/home_screen.dart), [news_screen.dart:134](../lib/screens/news_screen.dart) (лента новостей) |
+| 6 | Provider + `ChangeNotifier` | [main.dart:25](../lib/main.dart), [app.dart:52](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart), [news_provider.dart:9](../lib/providers/news_provider.dart) и остальные в `providers/` |
+| 6 | `watch` в build, `read` в нажатии | [home_screen.dart:26](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:52](../lib/screens/home_screen.dart), [home_screen.dart:91](../lib/screens/home_screen.dart) (read); для новостей — [news_screen.dart:130](../lib/screens/news_screen.dart) (watch), [news_screen.dart:136](../lib/screens/news_screen.dart), [news_screen.dart:151](../lib/screens/news_screen.dart) (read) |
+| 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:190](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:73](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
+| 8 | HTTP GET с таймаутом 10 с | [api_service.dart:44](../lib/services/api_service.dart), [news_service.dart:34](../lib/services/news_service.dart) (новости) |
 | 8 | `(json['lat'] as num).toDouble()` | [report.dart:163](../lib/models/report.dart) |
-| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:77–95](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
+| 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:77–95](../lib/screens/home_screen.dart) (загрузка, ошибка, список); для новостей — [news_provider.dart:12](../lib/providers/news_provider.dart), [news_screen.dart:140–155](../lib/screens/news_screen.dart) |
 | 9 | Понятные ошибки сети | [api_service.dart:46–76](../lib/services/api_service.dart) (код ≠ 200, `SocketException`, `ClientException`, `TimeoutException`, `FormatException`, `TypeError`) |
-| 10 | Тема читается до `runApp()` | [main.dart:15](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:12](../lib/providers/theme_provider.dart) |
-| 11 | `jsonEncode` на диск | [storage_service.dart:71](../lib/services/storage_service.dart) (обращения), [storage_service.dart:89](../lib/services/storage_service.dart) (поддержанные), [storage_service.dart:122](../lib/services/storage_service.dart) (профиль) |
-| 11 | Ключи у каждого аккаунта свои | [storage_service.dart:30](../lib/services/storage_service.dart), [app.dart:51](../lib/app.dart) |
+| 10 | Тема читается до `runApp()` | [main.dart:18](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:12](../lib/providers/theme_provider.dart) |
+| 11 | `jsonEncode` на диск | [storage_service.dart:73](../lib/services/storage_service.dart) (обращения), [storage_service.dart:91](../lib/services/storage_service.dart) (поддержанные), [storage_service.dart:124](../lib/services/storage_service.dart) (профиль) |
+| 11 | Ключи у каждого аккаунта свои | [storage_service.dart:32](../lib/services/storage_service.dart), [app.dart:53](../lib/app.dart) |
 | 12 | Поиск с debounce 400 мс | [reports_provider.dart:87](../lib/providers/reports_provider.dart) |
 | 13 | Иконка и экран загрузки | `assets/icon/`, настройки в конце [pubspec.yaml](../pubspec.yaml), рисует [tool/generate_icon.dart](../tool/generate_icon.dart) |
 | 13а | Три языка: ARB + `gen_l10n` | [l10n.yaml](../l10n.yaml), [lib/l10n/app_ru.arb](../lib/l10n/app_ru.arb) (шаблон), `app_kk.arb`, `app_en.arb`; плюралы — [app_ru.arb:24](../lib/l10n/app_ru.arb) |
-| 13б | Смена языка без перезапуска | [locale_provider.dart:52](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:97](../lib/app.dart) и [app.dart:121](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:95](../lib/services/storage_service.dart) (язык на диске) |
+| 13б | Смена языка без перезапуска | [locale_provider.dart:52](../lib/providers/locale_provider.dart) (`setLocale`), [app.dart:103](../lib/app.dart) и [app.dart:127](../lib/app.dart) (`locale:` и делегаты), [language_sheet.dart:10](../lib/widgets/language_sheet.dart) (выбор), [storage_service.dart:97](../lib/services/storage_service.dart) (язык на диске) |
 | 13в | Сервисы без готовых текстов | коды `ApiError` ([api_service.dart:11](../lib/services/api_service.dart)) и `CaptureProblem`; перевод кодов — [l10n.dart:41](../lib/l10n/l10n.dart), [l10n.dart:51](../lib/l10n/l10n.dart) |
-| 14 | Тесты | папка `test/`, запуск `flutter analyze` и `flutter test` |
+| 14 | Тесты | папка `test/` (209 тестов), запуск `flutter analyze` и `flutter test` |
 | 15 | README и документация | [README.md](../README.md), этот файл |
 | — | Только камера (защита от фейков) | [camera_service.dart:28](../lib/services/camera_service.dart) |
 | — | Проверки: подмена, точность, возраст снимка | [capture_validator.dart:44](../lib/services/capture_validator.dart) (`isMocked`), [capture_validator.dart:47](../lib/services/capture_validator.dart) (точность), [capture_validator.dart:55](../lib/services/capture_validator.dart) (возраст снимка) |
@@ -268,3 +280,12 @@ flowchart LR
 
 **Зачем нормализовать номер телефона?**
 Один и тот же номер люди пишут по-разному: `+77077777777`, `87077777777`, `7077777777`, `+7 (707) 777-77-77`. Сравнивать такие строки напрямую нельзя. `normalizePhone` (`lib/services/phone_utils.dart`) убирает пробелы, скобки и дефисы, заменяет ведущую 8 на 7 и всегда возвращает 11 цифр вида `77077777777`; если это не мобильный номер Казахстана (`+7 7XX`), возвращает `null` и экран входа показывает подсказку о формате. Аккаунты хранят номер уже в нормализованном виде, поэтому проверка входа сводится к сравнению двух одинаковых строк. Маска в поле (`PhoneInputFormatter`) делает ввод удобнее, но проверка не зависит от неё: нормализуется и вставленный из буфера номер.
+
+**Откуда берутся новости и почему их не нужно переводить?**
+Из открытых RSS-лент Tengrinews.kz на языке интерфейса: `tengrinews.kz/news.rss` (русский), `kaz.tengrinews.kz/news.rss` (қазақша), `en.tengrinews.kz/news.rss` (English). `NewsService` (`lib/services/news_service.dart`) делает GET с таймаутом 10 с, как `ApiService`, разбирает XML пакетом `xml` и превращает ошибки в те же коды `ApiError`. Из каждой `<item>` берутся заголовок, ссылка, анонс (из `description`, без HTML-тегов и сущностей, до ~200 символов), дата `pubDate` (формат RFC-822 с часовым поясом, например `+0500`, разбирается вручную в `NewsItem.parseRfc822`) и картинка из `media:content` или `enclosure`. `NewsProvider` показывает три состояния (загрузка → список → ошибка с «Повторить»), Pull-to-Refresh не стирает уже загруженный список, а при смене языка `NewsScreen` вызывает `load()` с новым языком и грузит ленту другого языка. Полный текст статей мы не копируем (авторские права): только заголовок, анонс и ссылка, нажатие открывает статью во внешнем браузере через `url_launcher`.
+
+**Как «Что нового» показывается только один раз?**
+Журнал версий лежит в `assets/changelog.json`, а текущая версия приложения берётся из `package_info_plus` (она равна `version` в `pubspec.yaml`). После входа `MainScreen` в `initState` вызывает `WhatsNew.pending()` (`lib/services/whats_new.dart`): он читает общий ключ `last_seen_version` и сравнивает версии по числам (`compareVersions`: `0.10.0` новее `0.9.0`, а не по тексту). Если ключа нет, это первая установка: версия просто сохраняется, лист не показывается. Если сохранённая версия меньше текущей, версия **сразу** записывается как «увиденная», а лист «Что нового в версии X» открывается с пунктами на языке интерфейса. Так как запись происходит до показа, лист не появится второй раз ни при перезапуске, ни при входе другого аккаунта (ключ общий для всех). Тот же журнал открывается вручную: вкладка «Новости» → «Что нового в приложении» или «О приложении» в профиле.
+
+**Почему вкладку «Карта» убрали, а карта в обращении осталась?**
+Отдельная карта города нужна была мало, а место конкретной проблемы на экране обращения по-прежнему полезно: там остаётся мини-карта OpenStreetMap (`AppMap` только для неё), поэтому пакеты `flutter_map` и `latlong2` остались.
