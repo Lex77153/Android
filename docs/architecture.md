@@ -12,11 +12,12 @@ lib/
 ├── models/                    # ДАННЫЕ: как выглядит объект
 │   ├── report.dart            #   обращение, категория, статус, срок; fromJson / toJson
 │   ├── citizen_profile.dart   #   профиль гражданина
-│   └── account.dart           #   аккаунт: почта, пароль, иконка, тема
+│   └── account.dart           #   аккаунт: номер телефона, пароль, тема
 ├── services/                  # ВНЕШНИЙ МИР: сеть, диск, камера, GPS
 │   ├── api_service.dart       #   HTTP GET + понятные ошибки
 │   ├── storage_service.dart   #   SharedPreferences (диск)
-│   ├── auth_service.dart      #   демо-аккаунты, проверка пароля
+│   ├── auth_service.dart      #   демо-аккаунты, проверка номера и пароля
+│   ├── phone_utils.dart       #   нормализация номера: 8701… -> 77011234567
 │   ├── camera_service.dart    #   камера (только съёмка)
 │   ├── location_service.dart  #   GPS и адрес по координатам
 │   ├── capture_validator.dart #   проверки на фейки (чистые функции)
@@ -40,8 +41,8 @@ lib/
 │   └── edit_profile_screen.dart   # редактирование профиля
 └── widgets/                   # ДЕТАЛИ ЭКРАНОВ, которые повторяются
     ├── report_card.dart, featured_card.dart, category_tile.dart
-    ├── report_photo.dart (Hero), status_chip.dart, status_timeline.dart, deadline_bar.dart
-    ├── app_map.dart, gradient_header.dart, section_header.dart
+    ├── report_photo.dart (Hero), status_badge.dart, status_timeline.dart, deadline_bar.dart
+    ├── app_map.dart, phone_formatter.dart (маска), section_header.dart
     └── formatters.dart, layout.dart, empty_view.dart, error_view.dart
 ```
 
@@ -85,7 +86,7 @@ sequenceDiagram
     A->>A: watch AuthProvider: кто-то вошёл?
     alt никто не вошёл
         A->>U: LoginScreen
-        U->>A: почта и пароль верны (login)
+        U->>A: номер телефона и пароль верны (login)
     end
     A->>P: MultiProvider(key: ValueKey(account.id))
     P->>St: тема, профиль, поддержанные, свои обращения
@@ -148,7 +149,7 @@ flowchart TD
 
 | Что | Даниэл | Алмазбек |
 |---|---|---|
-| Вход | `don4ik@mail.kz` / `123` | `almassbb@mail.kz` / `456` |
+| Вход (телефон / пароль) | `+7 (701) 123-45-67` / `123` | `+7 (702) 765-43-21` / `456` |
 | Внутренний ключ (`id`) | `daniel` | `almazbek` |
 | Свои обращения на диске | `my_reports_daniel` | `my_reports_almazbek` |
 | Поддержанные на диске | `supported_daniel` | `supported_almazbek` |
@@ -162,15 +163,15 @@ flowchart TD
 | № | Критерий | Где смотреть |
 |---|---|---|
 | 1 | Папки models / providers / screens / widgets / services / theme | `lib/` (дерево выше) |
-| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:18](../lib/widgets/report_card.dart), [main_screen.dart:41](../lib/screens/main_screen.dart), [profile_screen.dart:103](../lib/screens/profile_screen.dart) |
-| 3 | Hero-анимация (фото обращения) | [report_photo.dart:36](../lib/widgets/report_photo.dart) |
-| 4 | Карусель на `PageView` | [home_screen.dart:224](../lib/screens/home_screen.dart) |
+| 2 | 3+ экранов через `Navigator.push` | [report_card.dart:18](../lib/widgets/report_card.dart), [main_screen.dart:41](../lib/screens/main_screen.dart), [profile_screen.dart:120](../lib/screens/profile_screen.dart) |
+| 3 | Hero-анимация (фото обращения) | [report_photo.dart:38](../lib/widgets/report_photo.dart) |
+| 4 | Карусель на `PageView` | [home_screen.dart:240](../lib/screens/home_screen.dart) |
 | 5 | Pull-to-Refresh (`RefreshIndicator`) | [home_screen.dart:28](../lib/screens/home_screen.dart) |
 | 6 | Provider + `ChangeNotifier` | [main.dart:20](../lib/main.dart), [app.dart:38](../lib/app.dart), [reports_provider.dart:13](../lib/providers/reports_provider.dart) и остальные в `providers/` |
 | 6 | `watch` в build, `read` в нажатии | [home_screen.dart:24](../lib/screens/home_screen.dart) (watch) и [home_screen.dart:30](../lib/screens/home_screen.dart), [home_screen.dart:65](../lib/screens/home_screen.dart) (read) |
 | 7 | Значок (`Badge`) на вкладке «Мои» | [main_screen.dart:168](../lib/screens/main_screen.dart), число берётся в [main_screen.dart:51](../lib/screens/main_screen.dart), считает [my_reports_provider.dart:41](../lib/providers/my_reports_provider.dart) |
 | 8 | HTTP GET с таймаутом 10 с | [api_service.dart:38](../lib/services/api_service.dart) |
-| 8 | `(json['lat'] as num).toDouble()` | [report.dart:101](../lib/models/report.dart) |
+| 8 | `(json['lat'] as num).toDouble()` | [report.dart:169](../lib/models/report.dart) |
 | 9 | Три состояния | [reports_provider.dart:10](../lib/providers/reports_provider.dart) (`LoadStatus`), [home_screen.dart:51–69](../lib/screens/home_screen.dart) (загрузка, ошибка, список) |
 | 9 | Понятные ошибки сети | [api_service.dart:40–68](../lib/services/api_service.dart) (код ≠ 200, `SocketException`, `ClientException`, `TimeoutException`, `FormatException`, `TypeError`) |
 | 10 | Тема читается до `runApp()` | [main.dart:15](../lib/main.dart) (`StorageService.create()`), [theme_provider.dart:11–12](../lib/providers/theme_provider.dart) |
@@ -220,10 +221,16 @@ flowchart TD
 `MainScreen` в `build` делает `context.watch<MyReportsProvider>().activeCount`. Когда `add()` добавляет обращение (или таймер меняет статус на «Исправлено»), провайдер вызывает `notifyListeners()`, `MainScreen` перестраивается и `Badge` показывает новое число без перезапуска.
 
 **Почему пароли прямо в коде?**
-Это демо-версия. В настоящем приложении логин и пароль проверял бы сервер, а пароль не хранился бы открытым текстом.
+Это демо-версия. В настоящем приложении номер и пароль проверял бы сервер (с кодом из SMS), а пароль не хранился бы открытым текстом.
 
 **Как работает Kill App & Restart?**
 Каждое изменение темы, своих обращений, поддержанных и профиля сразу записывается в SharedPreferences (`jsonEncode`). При следующем запуске провайдеры читают эти значения в конструкторе. Статусы своих обращений при этом пересчитываются по времени.
 
 **Что такое `IndexedStack` в нижнем меню?**
 Он держит все вкладки живыми и показывает одну. Поэтому при переключении не сбрасываются прокрутка и введённый текст.
+
+**Почему у статуса есть иконка и светлый бейдж, а не просто цветная карточка?**
+Цвет нельзя делать единственным признаком: люди с нарушением цветовосприятия путают красный, оранжевый и зелёный, а цветной фон карточки ещё и «сливается» с самим статусом. Поэтому статус всегда показан бейджем на белой части карточки: светлый фон цвета статуса, тёмный текст того же оттенка (контраст не меньше 4.5:1) и иконка, своя у каждого статуса (письмо, каска, галочка, восклицательный знак). Статус понятен по слову и по иконке даже в чёрно-белом режиме. Все цвета и иконки лежат в одном месте, в перечислении `DisplayStatus` (`lib/models/report.dart`), виджеты своих цветов не заводят. «Просрочено» — не статус сервера, а вычисляется: не исправлено и прошло больше 7 дней.
+
+**Зачем нормализовать номер телефона?**
+Один и тот же номер люди пишут по-разному: `+77011234567`, `87011234567`, `7011234567`, `+7 (701) 123-45-67`. Сравнивать такие строки напрямую нельзя. `normalizePhone` (`lib/services/phone_utils.dart`) убирает пробелы, скобки и дефисы, заменяет ведущую 8 на 7 и всегда возвращает 11 цифр вида `77011234567`; если это не мобильный номер Казахстана (`+7 7XX`), возвращает `null` и экран входа показывает подсказку о формате. Аккаунты хранят номер уже в нормализованном виде, поэтому проверка входа сводится к сравнению двух одинаковых строк. Маска в поле (`PhoneInputFormatter`) делает ввод удобнее, но проверка не зависит от неё: нормализуется и вставленный из буфера номер.
