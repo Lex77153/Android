@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 
 // Бейдж статуса: иконка + текст на светлом фоне цвета статуса.
@@ -33,7 +34,7 @@ class StatusBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              label ?? status.label,
+              label ?? status.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

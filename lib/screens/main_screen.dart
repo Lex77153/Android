@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../providers/my_reports_provider.dart';
 import 'home_screen.dart';
 import 'map_screen.dart';
@@ -64,7 +65,7 @@ class _MainScreenState extends State<MainScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: FloatingActionButton(
         key: const Key('report_fab'),
-        tooltip: 'Сообщить',
+        tooltip: context.l10n.navReport,
         onPressed: _openNewReport,
         child: const Icon(Icons.photo_camera, size: 28),
       ),
@@ -81,7 +82,7 @@ class _MainScreenState extends State<MainScreen> {
               key: const Key('tab_feed'),
               icon: Icons.home_outlined,
               selectedIcon: Icons.home,
-              label: 'Лента',
+              label: context.l10n.navFeed,
               selected: _index == MainTab.feed,
               onTap: () => _goTo(MainTab.feed),
             ),
@@ -89,7 +90,7 @@ class _MainScreenState extends State<MainScreen> {
               key: const Key('tab_map'),
               icon: Icons.map_outlined,
               selectedIcon: Icons.map,
-              label: 'Карта',
+              label: context.l10n.navMap,
               selected: _index == MainTab.map,
               onTap: () => _goTo(MainTab.map),
             ),
@@ -100,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Сообщить',
+                    context.l10n.navReport,
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 11,
@@ -115,7 +116,7 @@ class _MainScreenState extends State<MainScreen> {
               key: const Key('tab_mine'),
               icon: Icons.assignment_outlined,
               selectedIcon: Icons.assignment,
-              label: 'Мои',
+              label: context.l10n.navMine,
               selected: _index == MainTab.mine,
               badge: active,
               onTap: () => _goTo(MainTab.mine),
@@ -124,7 +125,7 @@ class _MainScreenState extends State<MainScreen> {
               key: const Key('tab_profile'),
               icon: Icons.person_outline,
               selectedIcon: Icons.person,
-              label: 'Профиль',
+              label: context.l10n.navProfile,
               selected: _index == MainTab.profile,
               onTap: () => _goTo(MainTab.profile),
             ),

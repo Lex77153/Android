@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'l10n/l10n.dart';
 import 'providers/auth_provider.dart';
+import 'providers/locale_provider.dart';
 import 'providers/my_reports_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/reports_provider.dart';
@@ -13,6 +16,15 @@ import 'services/api_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
+// Всё, что нужно MaterialApp для переводов: делегаты gen_l10n + делегаты
+// Flutter (кнопки, даты и подсказки самих виджетов — на выбранном языке).
+const List<LocalizationsDelegate<dynamic>> _delegates = [
+  AppLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+];
+
 class SoobshiApp extends StatelessWidget {
   const SoobshiApp({super.key});
 
@@ -20,21 +32,21 @@ class SoobshiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: после входа или выхода приложение перестраивается само.
     final account = context.watch<AuthProvider>().account;
+    final storage = context.watch<StorageService>();
 
-    // Никто не вошёл — показываем экран входа.
+    // Никто не вошёл — экран входа на языке последнего вошедшего аккаунта
+    // (или русском); свой переключатель языка там тоже есть.
     if (account == null) {
-      return MaterialApp(
-        title: 'Сообщи',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        home: const LoginScreen(),
+      return ChangeNotifierProvider(
+        key: const ValueKey('guest'),
+        create: (_) => LocaleProvider(storage, LocaleProvider.guestId),
+        child: const _GuestApp(),
       );
     }
 
-    final storage = context.watch<StorageService>();
     // Свои провайдеры для каждого аккаунта. key = id аккаунта: когда входит
     // другой аккаунт, провайдеры создаются заново и читают с диска
-    // уже его тему, обращения, поддержанные и профиль.
+    // уже его тему, язык, обращения, поддержанные и профиль.
     return MultiProvider(
       key: ValueKey(account.id),
       providers: [
@@ -44,6 +56,9 @@ class SoobshiApp extends StatelessWidget {
             account.id,
             defaultDark: account.darkTheme,
           ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => LocaleProvider(storage, account.id),
         ),
         ChangeNotifierProvider(
           create: (_) =>
@@ -68,21 +83,44 @@ class SoobshiApp extends StatelessWidget {
   }
 }
 
-// Приложение вошедшего аккаунта: его тема и главный экран с вкладками.
+// Приложение без аккаунта: только экран входа.
+class _GuestApp extends StatelessWidget {
+  const _GuestApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.watch<LocaleProvider>().locale;
+    return MaterialApp(
+      onGenerateTitle: (context) => context.l10n.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      locale: locale,
+      localizationsDelegates: _delegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const LoginScreen(),
+    );
+  }
+}
+
+// Приложение вошедшего аккаунта: его тема, язык и главный экран с вкладками.
 class _AccountApp extends StatelessWidget {
   const _AccountApp();
 
   @override
   Widget build(BuildContext context) {
-    // watch: при смене темы MaterialApp перестраивается автоматически.
+    // watch: при смене темы или языка MaterialApp перестраивается автоматически.
     final themeMode = context.watch<ThemeProvider>().themeMode;
+    final locale = context.watch<LocaleProvider>().locale;
 
     return MaterialApp(
-      title: 'Сообщи',
+      onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      locale: locale,
+      localizationsDelegates: _delegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const MainScreen(),
     );
   }

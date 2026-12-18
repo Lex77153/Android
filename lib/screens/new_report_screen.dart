@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../providers/my_reports_provider.dart';
 import '../providers/profile_provider.dart';
@@ -129,9 +130,9 @@ class _NewReportScreenState extends State<NewReportScreen> {
     // Отправить можно только с заполненным именем.
     if (!context.read<ProfileProvider>().canReport) {
       _showSnack(
-        'Укажите имя в профиле, чтобы отправить обращение',
+        context.l10n.needNameInProfile,
         action: SnackBarAction(
-          label: 'Профиль',
+          label: context.l10n.profileAction,
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const EditProfileScreen()),
@@ -151,7 +152,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
     );
     if (!check.isOk) {
       setState(() => _check = check);
-      _showSnack(check.message!);
+      _showSnack(check.problem!.text(context.l10n));
       return;
     }
 
@@ -176,20 +177,23 @@ class _NewReportScreenState extends State<NewReportScreen> {
     await mine.add(report);
     if (!mounted) return;
 
+    final l = context.l10n;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: const Text('Обращение принято'),
+        title: Text(l.acceptedDialogTitle),
         content: Text(
-          'Обращение №${report.number} принято, '
-          'срок до ${formatDate(report.deadline)}.',
+          l.acceptedDialogBody(
+            report.number,
+            formatDate(report.deadline, l.localeName),
+          ),
         ),
         actions: [
           TextButton(
             key: const Key('dialog_ok'),
             onPressed: () => Navigator.pop(context),
-            child: const Text('Готово'),
+            child: Text(l.done),
           ),
         ],
       ),
@@ -203,7 +207,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
     final pad = sidePadding(context, maxWidth: 560);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Новое обращение')),
+      appBar: AppBar(title: Text(context.l10n.newReportTitle)),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -211,13 +215,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _StepTitle(number: 1, title: 'Фото проблемы'),
+              _StepTitle(number: 1, title: context.l10n.stepPhoto),
               _photoBlock(),
               const SizedBox(height: 20),
-              _StepTitle(number: 2, title: 'Местоположение'),
+              _StepTitle(number: 2, title: context.l10n.stepLocation),
               _locationBlock(),
               const SizedBox(height: 20),
-              _StepTitle(number: 3, title: 'Категория'),
+              _StepTitle(number: 3, title: context.l10n.stepCategory),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -226,14 +230,14 @@ class _NewReportScreenState extends State<NewReportScreen> {
                     ChoiceChip(
                       key: Key('category_${c.name}'),
                       avatar: Icon(c.icon, size: 18),
-                      label: Text(c.label),
+                      label: Text(c.label(context.l10n)),
                       selected: _category == c,
                       onSelected: (_) => setState(() => _category = c),
                     ),
                 ],
               ),
               const SizedBox(height: 20),
-              _StepTitle(number: 4, title: 'Описание'),
+              _StepTitle(number: 4, title: context.l10n.stepDescription),
               TextFormField(
                 key: const Key('description_field'),
                 controller: _description,
@@ -242,17 +246,18 @@ class _NewReportScreenState extends State<NewReportScreen> {
                 maxLength: maxDescription,
                 textCapitalization: TextCapitalization.sentences,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                decoration: const InputDecoration(
-                  hintText: 'Что случилось? Чем опасно?',
+                decoration: InputDecoration(
+                  hintText: context.l10n.descriptionHint,
                 ),
                 validator: (v) {
+                  final l = context.l10n;
                   final len = (v ?? '').trim().length;
-                  if (len == 0) return 'Опишите проблему';
+                  if (len == 0) return l.descriptionEmpty;
                   if (len < minDescription) {
-                    return 'Минимум $minDescription символов';
+                    return l.descriptionMin(minDescription);
                   }
                   if (len > maxDescription) {
-                    return 'Максимум $maxDescription символов';
+                    return l.descriptionMax(maxDescription);
                   }
                   return null;
                 },
@@ -262,7 +267,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
                 key: const Key('submit_button'),
                 onPressed: _canSubmit ? _submit : null,
                 icon: const Icon(Icons.send),
-                label: const Text('Отправить'),
+                label: Text(context.l10n.submit),
               ),
             ],
           ),
@@ -282,16 +287,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
             children: [
               const Icon(Icons.photo_camera_outlined, size: 48),
               const SizedBox(height: 8),
-              const Text(
-                'Фото делается только камерой — выбрать из галереи нельзя.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.photoOnlyCamera, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               FilledButton.icon(
                 key: const Key('take_photo_button'),
                 onPressed: _takePhoto,
                 icon: const Icon(Icons.photo_camera),
-                label: const Text('Сфотографировать'),
+                label: Text(context.l10n.takePhoto),
               ),
             ],
           ),
@@ -320,7 +322,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
           key: const Key('retake_button'),
           onPressed: _takePhoto,
           icon: const Icon(Icons.refresh),
-          label: const Text('Переснять'),
+          label: Text(context.l10n.retakePhoto),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(44),
           ),
@@ -332,28 +334,26 @@ class _NewReportScreenState extends State<NewReportScreen> {
   // Шаг 2: адрес, координаты, точность и результат проверки.
   Widget _locationBlock() {
     if (_photo == null) {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Text(
-            'Сначала сделайте снимок — местоположение определится само.',
-          ),
+          padding: const EdgeInsets.all(16),
+          child: Text(context.l10n.locationFirstPhoto),
         ),
       );
     }
     if (_locating || _location == null) {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 12),
-              Expanded(child: Text('Определяем местоположение…')),
+              const SizedBox(width: 12),
+              Expanded(child: Text(context.l10n.locating)),
             ],
           ),
         ),
@@ -381,7 +381,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      loc.address ?? 'Адрес не найден',
+                      loc.address ?? context.l10n.addressNotFound,
                       key: const Key('location_address'),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -390,7 +390,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${formatCoords(loc.lat, loc.lng)} · точность ±${loc.accuracy.round()} м',
+                context.l10n.coordsAccuracy(
+                  formatCoords(loc.lat, loc.lng),
+                  loc.accuracy.round(),
+                ),
                 key: const Key('location_coords'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -411,7 +414,9 @@ class _NewReportScreenState extends State<NewReportScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    check.isOk ? 'Проверка пройдена' : check.message!,
+                    check.isOk
+                        ? context.l10n.checkPassed
+                        : check.problem!.text(context.l10n),
                     key: const Key('location_check'),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
@@ -439,13 +444,13 @@ class _NewReportScreenState extends State<NewReportScreen> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 40),
                       ),
-                      child: const Text('Открыть настройки'),
+                      child: Text(context.l10n.openSettings),
                     ),
                   if (check.problem != CaptureProblem.photoStale)
                     OutlinedButton(
                       key: const Key('relocate_button'),
                       onPressed: _relocate,
-                      child: const Text('Определить заново'),
+                      child: Text(context.l10n.relocate),
                     ),
                 ],
               ),

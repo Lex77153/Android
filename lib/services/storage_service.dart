@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/citizen_profile.dart';
 import '../models/report.dart';
 
-// Обёртка над SharedPreferences: тема, свои обращения, поддержанные и профиль.
+// Обёртка над SharedPreferences: тема, язык, свои обращения, поддержанные и профиль.
 // У каждого аккаунта свои ключи: "my_reports_daniel", "my_reports_almazbek",
 // поэтому данные разных аккаунтов не смешиваются.
 class StorageService {
@@ -14,6 +14,7 @@ class StorageService {
   static const String myReportsKey = 'my_reports';
   static const String supportedKey = 'supported';
   static const String profileKey = 'profile';
+  static const String localeKey = 'locale';
 
   final SharedPreferences _prefs;
 
@@ -87,6 +88,20 @@ class StorageService {
       _key(supportedKey, userId),
       jsonEncode(ids.toList()),
     );
+  }
+
+  // Язык интерфейса: код языка («ru», «kk», «en») или null, если не выбирали.
+  // Для экрана входа (никто не вошёл) userId = 'guest', ключ «locale_guest».
+  String? loadLocale(String userId) {
+    try {
+      return _prefs.getString(_key(localeKey, userId));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLocale(String userId, String languageCode) async {
+    await _prefs.setString(_key(localeKey, userId), languageCode);
   }
 
   // null — профиль ещё не сохраняли, тогда берётся профиль аккаунта по умолчанию.

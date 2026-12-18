@@ -12,7 +12,6 @@ void main() {
       const LocationResult.failure(LocationStatus.serviceDisabled),
     );
     expect(c.problem, CaptureProblem.serviceDisabled);
-    expect(c.message, contains('Геолокация выключена'));
   });
 
   test('нет разрешения', () {
@@ -26,7 +25,7 @@ void main() {
     final c = CaptureValidator.checkLocation(
       const LocationResult.failure(LocationStatus.unavailable),
     );
-    expect(c.isOk, isFalse);
+    expect(c.problem, CaptureProblem.unavailable);
   });
 
   test('подменённая геолокация', () {
@@ -38,7 +37,6 @@ void main() {
       ),
     );
     expect(c.problem, CaptureProblem.mocked);
-    expect(c.message, 'Обнаружена подменённая геолокация');
   });
 
   test('точность хуже 100 м', () {
@@ -46,7 +44,6 @@ void main() {
       const LocationResult(status: LocationStatus.ok, accuracy: 100.5),
     );
     expect(c.problem, CaptureProblem.inaccurate);
-    expect(c.message, contains('неточное'));
   });
 
   test('ровно 100 м — допустимо', () {
@@ -62,7 +59,6 @@ void main() {
       now,
     );
     expect(c.problem, CaptureProblem.photoStale);
-    expect(c.message, contains('устарел'));
   });
 
   test('свежий снимок', () {
@@ -82,7 +78,7 @@ void main() {
       now: now,
     );
     expect(c.isOk, isTrue);
-    expect(c.message, isNull);
+    expect(c.problem, isNull);
   });
 
   test('validate: сначала ошибка места, потом возраста снимка', () {

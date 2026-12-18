@@ -1,22 +1,23 @@
 import 'location_service.dart';
 
 // Что именно не так со съёмкой (для подсказки и кнопки «Открыть настройки»).
+// Текст по коду подбирает интерфейс (l10n), сервис язык не знает.
 enum CaptureProblem {
   serviceDisabled,
   permissionDenied,
+  unavailable,
   mocked,
   inaccurate,
   photoStale,
 }
 
-// Результат проверки: всё хорошо либо проблема с понятным сообщением.
+// Результат проверки: всё хорошо либо код проблемы.
 class CaptureCheck {
   final CaptureProblem? problem;
-  final String? message;
 
-  const CaptureCheck.ok() : problem = null, message = null;
+  const CaptureCheck.ok() : problem = null;
 
-  const CaptureCheck.fail(CaptureProblem this.problem, String this.message);
+  const CaptureCheck.fail(CaptureProblem this.problem);
 
   bool get isOk => problem == null;
 }
@@ -32,34 +33,19 @@ class CaptureValidator {
   static CaptureCheck checkLocation(LocationResult location) {
     switch (location.status) {
       case LocationStatus.serviceDisabled:
-        return const CaptureCheck.fail(
-          CaptureProblem.serviceDisabled,
-          'Геолокация выключена. Включите её, чтобы отправить обращение.',
-        );
+        return const CaptureCheck.fail(CaptureProblem.serviceDisabled);
       case LocationStatus.permissionDenied:
-        return const CaptureCheck.fail(
-          CaptureProblem.permissionDenied,
-          'Нет разрешения на геолокацию. Разрешите доступ в настройках.',
-        );
+        return const CaptureCheck.fail(CaptureProblem.permissionDenied);
       case LocationStatus.unavailable:
-        return const CaptureCheck.fail(
-          CaptureProblem.inaccurate,
-          'Не удалось определить местоположение, выйдите на открытое место.',
-        );
+        return const CaptureCheck.fail(CaptureProblem.unavailable);
       case LocationStatus.ok:
         break;
     }
     if (location.isMocked) {
-      return const CaptureCheck.fail(
-        CaptureProblem.mocked,
-        'Обнаружена подменённая геолокация',
-      );
+      return const CaptureCheck.fail(CaptureProblem.mocked);
     }
     if (location.accuracy > maxAccuracy) {
-      return const CaptureCheck.fail(
-        CaptureProblem.inaccurate,
-        'Слишком неточное местоположение, выйдите на открытое место',
-      );
+      return const CaptureCheck.fail(CaptureProblem.inaccurate);
     }
     return const CaptureCheck.ok();
   }
@@ -67,10 +53,7 @@ class CaptureValidator {
   // Проверка возраста снимка на момент отправки.
   static CaptureCheck checkPhotoAge(DateTime takenAt, DateTime now) {
     if (now.difference(takenAt) > maxPhotoAge) {
-      return const CaptureCheck.fail(
-        CaptureProblem.photoStale,
-        'Снимок устарел, сфотографируйте заново',
-      );
+      return const CaptureCheck.fail(CaptureProblem.photoStale);
     }
     return const CaptureCheck.ok();
   }

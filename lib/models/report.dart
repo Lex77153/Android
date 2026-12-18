@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Категория проблемы: подпись и иконка для интерфейса.
+// Категория проблемы: иконка (подпись — в l10n/l10n.dart).
 enum ReportCategory {
-  road('Дорога', Icons.add_road),
-  sidewalk('Тротуар', Icons.directions_walk),
-  hatch('Люк', Icons.circle_outlined),
-  lighting('Освещение', Icons.lightbulb_outline),
-  crossing('Переход / светофор', Icons.traffic),
-  other('Другое', Icons.more_horiz);
+  road(Icons.add_road),
+  sidewalk(Icons.directions_walk),
+  hatch(Icons.circle_outlined),
+  lighting(Icons.lightbulb_outline),
+  crossing(Icons.traffic),
+  other(Icons.more_horiz);
 
-  final String label;
   final IconData icon;
 
-  const ReportCategory(this.label, this.icon);
+  const ReportCategory(this.icon);
 
   // Категория по имени из JSON; неизвестное значение -> «Другое».
   static ReportCategory fromName(String? name) => ReportCategory.values
@@ -23,13 +22,9 @@ enum ReportCategory {
 
 // Статус обращения: Принято -> В работе -> Исправлено.
 enum ReportStatus {
-  accepted('Принято'),
-  inProgress('В работе'),
-  fixed('Исправлено');
-
-  final String label;
-
-  const ReportStatus(this.label);
+  accepted,
+  inProgress,
+  fixed;
 
   static ReportStatus fromName(String? name) => ReportStatus.values.firstWhere(
     (s) => s.name == name,
@@ -50,15 +45,14 @@ enum ReportStatus {
 // Статус всегда показывается бейджем на белой части карточки: светлый фон,
 // тёмный текст и иконка, поэтому он понятен и без цвета.
 enum DisplayStatus {
-  accepted('Принято', Icons.mark_email_read_outlined),
-  inProgress('В работе', Icons.engineering_outlined),
-  fixed('Исправлено', Icons.check_circle_outline),
-  overdue('Просрочено', Icons.error_outline);
+  accepted(Icons.mark_email_read_outlined),
+  inProgress(Icons.engineering_outlined),
+  fixed(Icons.check_circle_outline),
+  overdue(Icons.error_outline);
 
-  final String label;
   final IconData icon;
 
-  const DisplayStatus(this.label, this.icon);
+  const DisplayStatus(this.icon);
 
   // Насыщенный цвет: шкала статуса, полоса срока.
   Color accent(Brightness b) {
@@ -171,7 +165,7 @@ class Report {
       accuracy: (json['accuracy'] as num?)?.toDouble() ?? 0,
       createdAt:
           readTime('created_hours_ago', 'created_at') ??
-          (throw const FormatException('Нет даты создания обращения')),
+          (throw const FormatException('Report has no creation date')),
       status: ReportStatus.fromName(json['status'] as String?),
       fixedAt: readTime('fixed_hours_ago', 'fixed_at'),
       authorName: json['author_name'] as String? ?? '',

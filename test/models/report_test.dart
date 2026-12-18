@@ -91,7 +91,7 @@ void main() {
       createdAt: DateTime(2026, 6, 1, 10),
       status: ReportStatus.fixed,
       fixedAt: DateTime(2026, 6, 6, 10),
-      authorName: 'Даниэл',
+      authorName: 'Даниял',
       supporters: 3,
       photoPath: '/data/photo.jpg',
       isMine: true,

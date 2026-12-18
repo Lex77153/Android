@@ -14,7 +14,7 @@ Future<void> _enter(WidgetTester tester, String phone, String password) async {
 void main() {
   testWidgets('неверный пароль — сообщение об ошибке', (tester) async {
     await pumpApp(tester, loggedIn: false);
-    await _enter(tester, '+77011234567', 'wrong');
+    await _enter(tester, '+77077777777', 'wrong');
 
     expect(find.text('Неверный номер или пароль'), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);
@@ -35,20 +35,20 @@ void main() {
 
   testWidgets('маска расставляет скобки и дефисы', (tester) async {
     await pumpApp(tester, loggedIn: false);
-    await tester.enterText(find.byKey(const Key('login_phone')), '87011234567');
+    await tester.enterText(find.byKey(const Key('login_phone')), '87077777777');
     await tester.pump();
 
     final field = tester.widget<TextField>(
       find.byKey(const Key('login_phone')),
     );
-    expect(field.controller!.text, '+7 (701) 123-45-67');
+    expect(field.controller!.text, '+7 (707) 777-77-77');
   });
 
   testWidgets('верный номер и пароль — открывается главный экран', (
     tester,
   ) async {
     await pumpApp(tester, loggedIn: false);
-    await _enter(tester, '+7 (701) 123-45-67', '123');
+    await _enter(tester, '+7 (707) 777-77-77', '123');
     await tester.pump();
 
     expect(find.byType(MainScreen), findsOneWidget);
@@ -59,8 +59,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, loggedIn: false);
-    expect(find.text('+7 (702) 765-43-21'), findsOneWidget);
-    await tester.tap(find.text('Балтабай Алмазбек'));
+    expect(find.text('+7 (701) 234-56-78'), findsOneWidget);
+    await tester.tap(find.text('Алмасбек Балтабай'));
     await tester.pump();
     await tester.tap(find.byKey(const Key('login_button')));
     await tester.pump();

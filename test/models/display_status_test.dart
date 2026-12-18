@@ -24,11 +24,9 @@ Report report(ReportStatus status, {required int hoursAgo}) => Report(
 );
 
 void main() {
-  test('у каждого статуса своя иконка и подпись', () {
+  test('у каждого статуса своя иконка', () {
     final icons = DisplayStatus.values.map((s) => s.icon).toSet();
-    final labels = DisplayStatus.values.map((s) => s.label).toSet();
     expect(icons.length, DisplayStatus.values.length);
-    expect(labels, {'Принято', 'В работе', 'Исправлено', 'Просрочено'});
   });
 
   test('просрочка перекрывает «Принято» и «В работе», но не «Исправлено»', () {

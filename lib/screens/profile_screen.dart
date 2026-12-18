@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
+import '../providers/locale_provider.dart';
 import '../providers/my_reports_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/supports_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/phone_utils.dart';
+import '../widgets/language_sheet.dart';
 import '../widgets/layout.dart';
 import 'edit_profile_screen.dart';
 
@@ -20,6 +23,8 @@ class ProfileScreen extends StatelessWidget {
     final mine = context.watch<MyReportsProvider>();
     final supports = context.watch<SupportsProvider>();
     final theme = context.watch<ThemeProvider>();
+    final l = context.l10n;
+    final locale = context.watch<LocaleProvider>().locale;
     // Телефон = номер входа; менять его в профиле нельзя.
     final account = context.watch<AuthProvider>().account;
     final phone = account == null ? '' : formatPhone(account.phone);
@@ -29,9 +34,9 @@ class ProfileScreen extends StatelessWidget {
         : profile.name.trim()[0].toUpperCase();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Профиль')),
+      appBar: AppBar(title: Text(l.profileTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(pad, 16, pad, 0),
@@ -66,7 +71,7 @@ class ProfileScreen extends StatelessWidget {
                             children: [
                               Text(
                                 profile.name.isEmpty
-                                    ? 'Имя не указано'
+                                    ? l.nameNotSet
                                     : profile.name,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -91,11 +96,11 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _Stat(label: 'Отправлено', value: mine.reports.length),
+                    _Stat(label: l.statSent, value: mine.reports.length),
                     const SizedBox(width: 8),
-                    _Stat(label: 'Исправлено', value: mine.fixedCount),
+                    _Stat(label: l.statFixed, value: mine.fixedCount),
                     const SizedBox(width: 8),
-                    _Stat(label: 'Поддержано', value: supports.count),
+                    _Stat(label: l.statSupported, value: supports.count),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -104,18 +109,18 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.phone_outlined),
-                        title: Text(phone.isEmpty ? 'Не указан' : phone),
-                        subtitle: const Text('Телефон (номер входа)'),
+                        title: Text(phone.isEmpty ? l.phoneNotSet : phone),
+                        subtitle: Text(l.phoneLoginLabel),
                       ),
                       ListTile(
                         leading: const Icon(Icons.location_city),
                         title: Text(profile.city),
-                        subtitle: const Text('Город'),
+                        subtitle: Text(l.cityLabel),
                       ),
                       ListTile(
                         key: const Key('edit_profile_button'),
                         leading: const Icon(Icons.edit_outlined),
-                        title: const Text('Редактировать профиль'),
+                        title: Text(l.editProfile),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.push(
                           context,
@@ -128,14 +133,35 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                // Настройки: язык (нижний лист) и тема.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                  child: Text(
+                    l.settingsTitle,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                ),
                 Card(
-                  child: SwitchListTile(
-                    key: const Key('theme_switch'),
-                    secondary: const Icon(Icons.dark_mode_outlined),
-                    title: const Text('Тёмная тема'),
-                    value: theme.isDark,
-                    onChanged: (_) =>
-                        context.read<ThemeProvider>().toggleTheme(),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        key: const Key('language_tile'),
+                        leading: const Icon(Icons.language),
+                        title: Text(l.languageTitle),
+                        subtitle: Text(LocaleProvider.nativeName(locale)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => showLanguageSheet(context),
+                      ),
+                      SwitchListTile(
+                        key: const Key('theme_switch'),
+                        secondary: const Icon(Icons.dark_mode_outlined),
+                        title: Text(l.darkTheme),
+                        value: theme.isDark,
+                        onChanged: (_) =>
+                            context.read<ThemeProvider>().toggleTheme(),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -143,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
                   key: const Key('logout_button'),
                   onPressed: () => context.read<AuthProvider>().logout(),
                   icon: const Icon(Icons.logout),
-                  label: const Text('Выйти'),
+                  label: Text(l.logout),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     foregroundColor: Theme.of(context).colorScheme.error,

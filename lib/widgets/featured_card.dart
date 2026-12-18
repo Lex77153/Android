@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import 'formatters.dart';
 import 'report_card.dart';
@@ -50,7 +51,7 @@ class FeaturedCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${report.address} · ${formatDate(report.fixedAt ?? report.createdAt)}',
+                      '${report.address} · ${formatDate(report.fixedAt ?? report.createdAt, context.l10n.localeName)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -60,7 +61,7 @@ class FeaturedCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     StatusBadge(
                       status: DisplayStatus.fixed,
-                      label: 'Исправлено за ${report.daysToFix} дн.',
+                      label: context.l10n.fixedInCapital(report.daysToFix),
                     ),
                   ],
                 ),

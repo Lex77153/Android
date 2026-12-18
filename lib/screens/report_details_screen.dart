@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../providers/reports_provider.dart';
 import '../providers/supports_provider.dart';
@@ -31,16 +32,17 @@ class ReportDetailsScreen extends StatelessWidget {
     final supports = context.watch<SupportsProvider>();
     final supported = supports.isSupported(r.id);
     final pad = sidePadding(context);
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Обращение №${r.number}')),
+      appBar: AppBar(title: Text(l.reportNumberTitle(r.number))),
       body: ListView(
         padding: EdgeInsets.fromLTRB(pad, 16, pad, 24),
         children: [
           ReportPhoto(report: r, height: 220, borderRadius: 12, iconSize: 64),
           const SizedBox(height: 12),
           _Section(
-            title: 'Статус обращения',
+            title: l.sectionStatus,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -52,12 +54,12 @@ class ReportDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _Section(
-            title: 'Срок',
+            title: l.sectionDeadline,
             child: DeadlineBar(report: r),
           ),
           const SizedBox(height: 12),
           _Section(
-            title: 'Место',
+            title: l.sectionPlace,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -65,16 +67,19 @@ class ReportDetailsScreen extends StatelessWidget {
                 _InfoRow(
                   icon: Icons.my_location,
                   text: r.accuracy > 0
-                      ? '${formatCoords(r.lat, r.lng)} (точность ±${r.accuracy.round()} м)'
+                      ? l.coordsWithAccuracy(
+                          formatCoords(r.lat, r.lng),
+                          r.accuracy.round(),
+                        )
                       : formatCoords(r.lat, r.lng),
                 ),
                 _InfoRow(
                   icon: Icons.photo_camera_outlined,
-                  text: 'Снято: ${formatDateTime(r.createdAt)}',
+                  text: l.shotAt(formatDateTime(r.createdAt, l.localeName)),
                 ),
                 _InfoRow(
                   icon: Icons.event,
-                  text: 'Срок исправления: ${formatDate(r.deadline)}',
+                  text: l.fixDeadline(formatDate(r.deadline, l.localeName)),
                 ),
                 const SizedBox(height: 12),
                 // Мини-карта: только смотреть, двигать нельзя.
@@ -95,11 +100,11 @@ class ReportDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _Section(
-            title: 'Описание',
+            title: l.sectionDescription,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _InfoRow(icon: r.category.icon, text: r.category.label),
+                _InfoRow(icon: r.category.icon, text: r.category.label(l)),
                 const SizedBox(height: 4),
                 Text(r.description),
               ],
@@ -108,13 +113,13 @@ class ReportDetailsScreen extends StatelessWidget {
           if (r.authorName.isNotEmpty) ...[
             const SizedBox(height: 12),
             _Section(
-              title: 'Заявитель',
+              title: l.sectionApplicant,
               child: _InfoRow(icon: Icons.person_outline, text: r.authorName),
             ),
           ],
           const SizedBox(height: 12),
           _Section(
-            title: 'Поддержка',
+            title: l.sectionSupport,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -124,7 +129,7 @@ class ReportDetailsScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Поддержали: ${shownSupporters(r, supports)}',
+                        l.supportedCount(shownSupporters(r, supports)),
                         key: const Key('supporters_count'),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
@@ -139,7 +144,7 @@ class ReportDetailsScreen extends StatelessWidget {
                         onPressed: () =>
                             context.read<SupportsProvider>().toggle(r.id),
                         icon: const Icon(Icons.check),
-                        label: const Text('Вы поддержали'),
+                        label: Text(l.supportedButton),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                         ),
@@ -149,7 +154,7 @@ class ReportDetailsScreen extends StatelessWidget {
                         onPressed: () =>
                             context.read<SupportsProvider>().toggle(r.id),
                         icon: const Icon(Icons.thumb_up_alt_outlined),
-                        label: const Text('Поддержать'),
+                        label: Text(l.supportButton),
                       ),
               ],
             ),

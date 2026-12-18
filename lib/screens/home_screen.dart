@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../providers/reports_provider.dart';
 import '../providers/profile_provider.dart';
@@ -23,6 +24,9 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: экран перестраивается при любом изменении ленты.
     final reports = context.watch<ReportsProvider>();
+    // Поиск по категории идёт по её подписи на текущем языке.
+    final l = context.l10n;
+    reports.categoryLabel = (c) => c.label(l);
     final pad = sidePadding(context);
 
     final theme = Theme.of(context);
@@ -82,7 +86,7 @@ class HomeScreen extends StatelessWidget {
           SliverFillRemaining(
             hasScrollBody: false,
             child: ErrorView(
-              message: reports.error,
+              message: reports.error?.text(context.l10n) ?? '',
               // read: обработчик нажатия.
               onRetry: () => context.read<ReportsProvider>().load(),
             ),
@@ -110,11 +114,11 @@ class HomeScreen extends StatelessWidget {
         sliver: const SliverToBoxAdapter(child: _StatusFilter()),
       ),
       if (list.isEmpty)
-        const SliverFillRemaining(
+        SliverFillRemaining(
           hasScrollBody: false,
           child: EmptyView(
             icon: Icons.search_off,
-            message: 'Ничего не найдено',
+            message: context.l10n.nothingFound,
           ),
         )
       else
@@ -139,8 +143,8 @@ class _Header extends StatelessWidget {
     final pad = sidePadding(context);
     final theme = Theme.of(context);
     // watch: имя обновляется после редактирования профиля.
-    final name = context.watch<ProfileProvider>().profile.name.trim();
-    final firstName = name.isEmpty ? '' : name.split(RegExp(r'\s+')).first;
+    final firstName = context.watch<ProfileProvider>().profile.greetingName;
+    final l = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -157,16 +161,14 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                firstName.isEmpty
-                    ? 'Здравствуйте!'
-                    : 'Здравствуйте, $firstName',
+                firstName.isEmpty ? l.greetingNoName : l.greeting(firstName),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
               ),
               const SizedBox(height: 2),
               Text(
-                'Сообщите о проблеме в Алматы',
+                l.homeSubtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
@@ -178,7 +180,7 @@ class _Header extends StatelessWidget {
                 onChanged: (text) =>
                     context.read<ReportsProvider>().onSearchChanged(text),
                 decoration: InputDecoration(
-                  hintText: 'Поиск по описанию, адресу, категории',
+                  hintText: l.searchHint,
                   prefixIcon: const Icon(Icons.search),
                   fillColor: theme.scaffoldBackgroundColor,
                   contentPadding: const EdgeInsets.symmetric(vertical: 0),
@@ -202,7 +204,7 @@ class _Categories extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(title: 'Категории'),
+        SectionHeader(title: context.l10n.categoriesTitle),
         const SizedBox(height: 12),
         SizedBox(
           height: 92,
@@ -252,9 +254,9 @@ class _FeaturedCarouselState extends State<_FeaturedCarousel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6),
-          child: SectionHeader(title: 'Недавно исправлено'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: SectionHeader(title: context.l10n.recentlyFixed),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -308,7 +310,7 @@ class _StatusFilter extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(s?.label ?? 'Все'),
+                label: Text(s?.label(context.l10n) ?? context.l10n.filterAll),
                 selected: current == s,
                 onSelected: (_) =>
                     context.read<ReportsProvider>().setStatusFilter(s),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 // Состояние 3: ошибка. Кнопка «Повторить» снова запускает загрузку.
 class ErrorView extends StatelessWidget {
   final String message;
@@ -42,7 +44,7 @@ class ErrorView extends StatelessWidget {
               key: const Key('retry_button'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Повторить'),
+              label: Text(context.l10n.retry),
             ),
           ],
         ),

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:soobshi/l10n/app_localizations_ru.dart';
+import 'package:soobshi/l10n/l10n.dart';
 import 'package:soobshi/models/report.dart';
 import 'package:soobshi/providers/my_reports_provider.dart';
 import 'package:soobshi/providers/reports_provider.dart';
@@ -80,12 +82,12 @@ void main() {
     final p = ReportsProvider(api);
     await p.load();
     expect(p.status, LoadStatus.error);
-    expect(p.error, 'Нет подключения к интернету');
+    expect(p.error?.error, ApiError.noInternet);
 
     fail = false;
     await p.load();
     expect(p.status, LoadStatus.success);
-    expect(p.error, isEmpty);
+    expect(p.error, isNull);
     p.dispose();
   });
 
@@ -104,7 +106,8 @@ void main() {
     await p.load();
     expect(p.status, LoadStatus.success);
     expect(p.visible, hasLength(4));
-    expect(p.error, contains('500'));
+    expect(p.error?.error, ApiError.server);
+    expect(p.error?.statusCode, 500);
     p.dispose();
   });
 
@@ -138,6 +141,8 @@ void main() {
 
   test('поиск с debounce 400 мс (по описанию, адресу, категории)', () async {
     final p = ReportsProvider(okApi());
+    // Экран ставит перевод подписи; здесь — русский.
+    p.categoryLabel = (c) => c.label(AppLocalizationsRu());
     await p.load();
     fakeAsync((async) {
       p.onSearchChanged('люк');

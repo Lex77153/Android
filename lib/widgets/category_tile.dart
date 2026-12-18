@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../theme/app_theme.dart';
 
@@ -45,7 +46,7 @@ class CategoryTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              category.label,
+              category.label(context.l10n),
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,

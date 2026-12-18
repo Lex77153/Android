@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../providers/supports_provider.dart';
 import '../screens/report_details_screen.dart';
@@ -71,7 +72,7 @@ class ReportCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            report.category.label,
+                            report.category.label(context.l10n),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: small,
@@ -80,7 +81,7 @@ class ReportCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            '№ ${report.number}',
+                            context.l10n.reportNumberShort(report.number),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: small,
@@ -124,7 +125,7 @@ class ReportCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge.of(report),
-                        Text(deadlineText(report), style: small),
+                        Text(deadlineText(report, context.l10n), style: small),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -169,7 +170,7 @@ class _MineMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        'Моё',
+        context.l10n.mineMark,
         style: TextStyle(
           color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w800,

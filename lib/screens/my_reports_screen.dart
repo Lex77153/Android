@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 import '../providers/my_reports_provider.dart';
 import '../widgets/empty_view.dart';
@@ -22,11 +23,11 @@ class MyReportsScreen extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Мои обращения'),
+          title: Text(context.l10n.myReportsTitle),
           bottom: TabBar(
             tabs: [
-              Tab(text: 'Активные (${mine.activeCount})'),
-              Tab(text: 'Исправленные (${mine.fixedCount})'),
+              Tab(text: context.l10n.tabActive(mine.activeCount)),
+              Tab(text: context.l10n.tabFixed(mine.fixedCount)),
             ],
           ),
         ),
@@ -34,12 +35,12 @@ class MyReportsScreen extends StatelessWidget {
           children: [
             _List(
               reports: mine.active,
-              emptyText: 'Активных обращений пока нет',
+              emptyText: context.l10n.emptyActive,
               onNewReport: onNewReport,
             ),
             _List(
               reports: mine.fixed,
-              emptyText: 'Исправленных обращений пока нет',
+              emptyText: context.l10n.emptyFixed,
               onNewReport: onNewReport,
             ),
           ],
@@ -66,7 +67,7 @@ class _List extends StatelessWidget {
       return EmptyView(
         icon: Icons.assignment_outlined,
         message: emptyText,
-        actionLabel: 'Сообщить о проблеме',
+        actionLabel: context.l10n.reportProblem,
         onAction: onNewReport,
       );
     }

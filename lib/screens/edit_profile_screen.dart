@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
 import '../services/phone_utils.dart';
@@ -36,14 +37,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   String? _validateName(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Введите имя' : null;
+      (v == null || v.trim().isEmpty) ? context.l10n.nameRequired : null;
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<ProfileProvider>();
+    final newName = _name.text.trim();
     provider.update(
       provider.profile.copyWith(
-        name: _name.text.trim(),
+        name: newName,
+        // Имя для приветствия задано только для исходного имени:
+        // при смене имени берём первое слово нового.
+        firstName: newName == provider.profile.name
+            ? provider.profile.firstName
+            : '',
         city: _city.text.trim(),
       ),
     );
@@ -56,7 +63,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final phone = account == null ? '' : formatPhone(account.phone);
     final pad = sidePadding(context, maxWidth: 520);
     return Scaffold(
-      appBar: AppBar(title: const Text('Редактировать профиль')),
+      appBar: AppBar(title: Text(context.l10n.editProfile)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -66,9 +73,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               key: const Key('profile_name'),
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Имя',
-                prefixIcon: Icon(Icons.person_outline),
+              decoration: InputDecoration(
+                labelText: context.l10n.nameLabel,
+                prefixIcon: const Icon(Icons.person_outline),
               ),
               validator: _validateName,
             ),
@@ -79,25 +86,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               initialValue: phone,
               readOnly: true,
               enabled: false,
-              decoration: const InputDecoration(
-                labelText: 'Телефон (номер входа)',
-                prefixIcon: Icon(Icons.phone_outlined),
+              decoration: InputDecoration(
+                labelText: context.l10n.phoneLoginLabel,
+                prefixIcon: const Icon(Icons.phone_outlined),
               ),
             ),
             const SizedBox(height: 12),
             TextFormField(
               key: const Key('profile_city'),
               controller: _city,
-              decoration: const InputDecoration(
-                labelText: 'Город',
-                prefixIcon: Icon(Icons.location_city),
+              decoration: InputDecoration(
+                labelText: context.l10n.cityLabel,
+                prefixIcon: const Icon(Icons.location_city),
               ),
             ),
             const SizedBox(height: 20),
             FilledButton(
               key: const Key('profile_save'),
               onPressed: _save,
-              child: const Text('Сохранить'),
+              child: Text(context.l10n.save),
             ),
           ],
         ),

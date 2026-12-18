@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:soobshi/l10n/l10n.dart';
 import 'package:soobshi/models/report.dart';
 import 'package:soobshi/widgets/status_badge.dart';
 
@@ -28,6 +29,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
+        locale: Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: StatusBadge(status: DisplayStatus.fixed)),
       ),
     );

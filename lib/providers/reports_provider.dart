@@ -15,7 +15,7 @@ class ReportsProvider extends ChangeNotifier {
   final MyReportsProvider? _mine;
 
   LoadStatus _status = LoadStatus.loading;
-  String _error = '';
+  ApiException? _error;
   List<Report> _server = [];
 
   String _query = '';
@@ -23,13 +23,20 @@ class ReportsProvider extends ChangeNotifier {
   ReportStatus? _statusFilter;
   Timer? _debounce;
 
+  // Как называется категория на текущем языке: нужно для поиска по подписи.
+  // Экран ленты ставит сюда перевод; без него ищем по имени категории.
+  String Function(ReportCategory) categoryLabel = _categoryName;
+
+  static String _categoryName(ReportCategory c) => c.name;
+
   ReportsProvider(this._api, {this._mine}) {
     // Новое своё обращение или смена его статуса сразу видны в ленте.
     _mine?.addListener(notifyListeners);
   }
 
   LoadStatus get status => _status;
-  String get error => _error;
+  // Ошибка последней загрузки (код, не текст: текст подбирает экран).
+  ApiException? get error => _error;
   String get query => _query;
   ReportCategory? get category => _category;
   ReportStatus? get statusFilter => _statusFilter;
@@ -44,9 +51,9 @@ class ReportsProvider extends ChangeNotifier {
     try {
       _server = await _api.fetchReports();
       _status = LoadStatus.success;
-      _error = '';
+      _error = null;
     } on ApiException catch (e) {
-      _error = e.message;
+      _error = e;
       if (_server.isEmpty) _status = LoadStatus.error;
     }
     notifyListeners();
@@ -63,7 +70,7 @@ class ReportsProvider extends ChangeNotifier {
       if (_query.isEmpty) return true;
       return r.description.toLowerCase().contains(_query) ||
           r.address.toLowerCase().contains(_query) ||
-          r.category.label.toLowerCase().contains(_query);
+          categoryLabel(r.category).toLowerCase().contains(_query);
     }).toList();
   }
 

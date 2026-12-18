@@ -1,31 +1,25 @@
+import 'package:intl/intl.dart';
+
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 
-String _two(int n) => n.toString().padLeft(2, '0');
-
-// Дата: 31.12.2026
-String formatDate(DateTime d) => '${_two(d.day)}.${_two(d.month)}.${d.year}';
+// Дата по правилам языка интерфейса: 31.12.2026 (ru, kk), 12/31/2026 (en).
+// locale — код языка: context.l10n.localeName.
+String formatDate(DateTime d, String locale) =>
+    DateFormat.yMd(locale).format(d);
 
 // Дата и время: 31.12.2026 14:05
-String formatDateTime(DateTime d) =>
-    '${formatDate(d)} ${_two(d.hour)}:${_two(d.minute)}';
-
-// «5 мин. назад», «3 ч. назад», «2 дн. назад».
-String timeAgo(DateTime d, {DateTime? now}) {
-  final diff = (now ?? DateTime.now()).difference(d);
-  if (diff.inMinutes < 1) return 'только что';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} мин. назад';
-  if (diff.inHours < 24) return '${diff.inHours} ч. назад';
-  return '${diff.inDays} дн. назад';
-}
+String formatDateTime(DateTime d, String locale) =>
+    DateFormat.yMd(locale).add_Hm().format(d);
 
 // Координаты одной строкой.
 String formatCoords(double lat, double lng) =>
     '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}';
 
-// Подпись срока: «осталось 3 дн.» / «на 2 дн.» (просрочено; слово «Просрочено»
-// уже есть в бейдже) / «исправлено за 2 дн.».
-String deadlineText(Report r) {
-  if (!r.isActive) return 'исправлено за ${r.daysToFix} дн.';
-  if (r.isOverdue) return 'на ${r.daysOverdue} дн.';
-  return 'осталось ${r.daysLeft} дн.';
+// Подпись срока: «осталось 3 дня» / «на 2 дня» (просрочено; слово «Просрочено»
+// уже есть в бейдже) / «исправлено за 2 дня». Склонение — ICU-плюралы в ARB.
+String deadlineText(Report r, AppLocalizations l) {
+  if (!r.isActive) return l.fixedInLower(r.daysToFix);
+  if (r.isOverdue) return l.overdueByLower(r.daysOverdue);
+  return l.daysLeftLower(r.daysLeft);
 }

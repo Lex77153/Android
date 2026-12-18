@@ -33,7 +33,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tab_profile')));
     await tester.pump();
-    expect(find.text('Даниэл Мейрам'), findsOneWidget);
+    expect(find.text('Мейрам Даниял'), findsOneWidget);
     expect(find.text('Отправлено'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tab_feed')));
@@ -122,7 +122,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('tab_profile')));
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('logout_button')));
+    await scrollToProfileItem(tester, find.byKey(const Key('logout_button')));
     await tester.tap(find.byKey(const Key('logout_button')));
     await tester.pump();
     expect(find.byKey(const Key('login_button')), findsOneWidget);

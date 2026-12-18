@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/report.dart';
 
 // Шкала из трёх шагов: Принято -> В работе -> Исправлено.
@@ -56,7 +57,7 @@ class StatusTimeline extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  steps[i].label,
+                  steps[i].label(context.l10n),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

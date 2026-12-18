@@ -69,18 +69,23 @@ class TestEnv {
 }
 
 // Запускает приложение так же, как main.dart, но с фейками.
-// loggedIn: true — сразу входим как Даниэл.
+// loggedIn: true — сразу входим как Даниял.
 Future<TestEnv> pumpApp(
   WidgetTester tester, {
   http.Client? client,
   bool loggedIn = true,
+  // Дополнительные значения SharedPreferences (например, сохранённый язык).
+  Map<String, Object> prefs = const {},
+  // Какой аккаунт уже вошёл (по умолчанию daniel).
+  String userId = 'daniel',
   FakeCameraService? camera,
   FakeLocationService? location,
   Size size = const Size(400, 800),
 }) async {
   AppMap.loadTiles = false; // тесты не ходят за плитками в сеть
   SharedPreferences.setMockInitialValues({
-    if (loggedIn) StorageService.currentUserKey: 'daniel',
+    if (loggedIn) StorageService.currentUserKey: userId,
+    ...prefs,
   });
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -118,4 +123,12 @@ Future<TestEnv> pumpApp(
 class PendingClient {
   final Completer<http.Response> completer = Completer();
   late final http.Client client = MockClient((_) => completer.future);
+}
+
+// Прокручивает экран профиля так, чтобы элемент оказался выше нижнего меню
+// и кнопки «Сообщить» (ensureVisible ставит его ровно на край, под кнопку).
+Future<void> scrollToProfileItem(WidgetTester tester, Finder item) async {
+  await tester.ensureVisible(item);
+  await tester.drag(find.byType(ListView).first, const Offset(0, -160));
+  await tester.pump();
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
+import '../providers/locale_provider.dart';
 import '../services/auth_service.dart';
 import '../services/phone_utils.dart';
 import '../theme/app_theme.dart';
+import '../widgets/language_sheet.dart';
 import '../widgets/phone_formatter.dart';
 
 // Экран входа в стиле госприложения: белый экран, иконка, номер телефона
@@ -16,11 +19,15 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
+// Что не так со входом (текст — в ARB).
+enum _LoginError { phoneFormat, wrongCredentials }
+
 class _LoginScreenState extends State<LoginScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   bool _hidePassword = true;
-  String? _error;
+  // Какая ошибка показана; текст подбирается по языку при каждой отрисовке.
+  _LoginError? _error;
 
   @override
   void dispose() {
@@ -32,18 +39,22 @@ class _LoginScreenState extends State<LoginScreen> {
   void _submit() {
     // Сначала проверяем формат номера, потом пару номер + пароль.
     if (normalizePhone(_phone.text) == null) {
-      setState(() => _error = kPhoneFormatError);
+      setState(() => _error = _LoginError.phoneFormat);
       return;
     }
     // read: это обработчик нажатия, а не build.
     final ok = context.read<AuthProvider>().login(_phone.text, _password.text);
     // При успехе приложение само покажет главный экран.
-    if (!ok) setState(() => _error = 'Неверный номер или пароль');
+    if (!ok) setState(() => _error = _LoginError.wrongCredentials);
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final language = LocaleProvider.nativeName(
+      context.watch<LocaleProvider>().locale,
+    );
     return Scaffold(
       backgroundColor: scheme.surface,
       body: SafeArea(
@@ -56,7 +67,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 16),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        key: const Key('login_language_button'),
+                        onPressed: () => showLanguageSheet(context),
+                        icon: const Icon(Icons.language, size: 20),
+                        label: Text(language),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Center(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
@@ -74,14 +94,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Вход в Сообщи',
+                      l.loginTitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Введите номер телефона и пароль',
+                      l.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
@@ -91,10 +111,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _phone,
                       keyboardType: TextInputType.phone,
                       inputFormatters: const [PhoneInputFormatter()],
-                      decoration: const InputDecoration(
-                        labelText: 'Номер телефона',
-                        hintText: '+7 (7XX) XXX-XX-XX',
-                        prefixIcon: Icon(Icons.phone_outlined),
+                      decoration: InputDecoration(
+                        labelText: l.phoneLabel,
+                        hintText: l.phoneHint,
+                        prefixIcon: const Icon(Icons.phone_outlined),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -104,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: _hidePassword,
                       onSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
-                        labelText: 'Пароль',
+                        labelText: l.passwordLabel,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -120,7 +140,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (_error != null) ...[
                       const SizedBox(height: 12),
                       Text(
-                        _error!,
+                        switch (_error!) {
+                          _LoginError.phoneFormat => l.errorPhoneFormat,
+                          _LoginError.wrongCredentials =>
+                            l.errorWrongCredentials,
+                        },
                         key: const Key('login_error'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -133,11 +157,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     FilledButton(
                       key: const Key('login_button'),
                       onPressed: _submit,
-                      child: const Text('Войти'),
+                      child: Text(l.loginButton),
                     ),
                     const SizedBox(height: 28),
                     Text(
-                      'Демо-аккаунты (нажмите, чтобы подставить):',
+                      l.demoAccountsHint,
                       style: TextStyle(
                         fontSize: 12,
                         color: scheme.onSurfaceVariant,

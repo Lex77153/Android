@@ -53,18 +53,18 @@ void main() {
 
   group('AuthService', () {
     test('верный вход: разные записи номера', () {
-      expect(AuthService.signIn(' 8 (701) 123-45-67 ', '123')?.id, 'daniel');
-      expect(AuthService.signIn('7027654321', '456')?.darkTheme, isTrue);
+      expect(AuthService.signIn(' 8 (707) 777-77-77 ', '123')?.id, 'daniel');
+      expect(AuthService.signIn('7012345678', '456')?.darkTheme, isTrue);
     });
 
     test('неверный пароль, чужой или неверный номер -> null', () {
-      expect(AuthService.signIn('+77011234567', '456'), isNull);
+      expect(AuthService.signIn('+77077777777', '456'), isNull);
       expect(AuthService.signIn('+77001234567', '123'), isNull);
       expect(AuthService.signIn('don4ik@mail.kz', '123'), isNull);
     });
 
     test('findById', () {
-      expect(AuthService.findById('almazbek')?.name, 'Балтабай Алмазбек');
+      expect(AuthService.findById('almazbek')?.name, 'Алмасбек Балтабай');
       expect(AuthService.findById('zzz'), isNull);
       expect(AuthService.findById(null), isNull);
     });
