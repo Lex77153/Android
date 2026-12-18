@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:soobshi/models/report.dart';
-import 'package:soobshi/providers/my_reports_provider.dart';
-import 'package:soobshi/screens/main_screen.dart';
+import 'package:eskert/models/report.dart';
+import 'package:eskert/providers/my_reports_provider.dart';
+import 'package:eskert/screens/main_screen.dart';
 
 import '../fakes.dart';
 import 'test_app.dart';
@@ -118,6 +118,28 @@ void main() {
     await scrollToProfileItem(tester, find.byKey(const Key('logout_button')));
     await tester.tap(find.byKey(const Key('logout_button')));
     await tester.pump();
+    await tester.tap(find.byKey(const Key('logout_confirm')));
+    await tester.pump();
     expect(find.byKey(const Key('login_button')), findsOneWidget);
+  });
+
+  testWidgets('выход: диалог подтверждения, «Отмена» оставляет в аккаунте', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('tab_profile')));
+    await tester.pump();
+    await scrollToProfileItem(tester, find.byKey(const Key('logout_button')));
+    await tester.tap(find.byKey(const Key('logout_button')));
+    await tester.pump();
+    expect(find.text('Выйти из аккаунта?'), findsOneWidget);
+    expect(find.byKey(const Key('login_button')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('logout_cancel')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Выйти из аккаунта?'), findsNothing);
+    expect(find.byKey(const Key('login_button')), findsNothing);
+    expect(find.byKey(const Key('logout_button')), findsOneWidget);
   });
 }

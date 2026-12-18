@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soobshi/screens/main_screen.dart';
-import 'package:soobshi/services/storage_service.dart';
+import 'package:eskert/screens/main_screen.dart';
+import 'package:eskert/services/storage_service.dart';
 
 import 'test_app.dart';
 
@@ -100,14 +100,14 @@ void main() {
     tester,
   ) async {
     final env = await pumpApp(tester, loggedIn: false);
-    expect(find.text('Вход в Сообщи'), findsOneWidget);
+    expect(find.text('Вход в eskert.kz'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('login_language_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('language_en')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign in to Soobshi'), findsOneWidget);
+    expect(find.text('Sign in to eskert.kz'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(env.storage.loadLocale('guest'), 'en');
     expect(env.storage.loadLocale('daniel'), isNull);
@@ -134,6 +134,8 @@ void main() {
     await _openProfile(tester);
     await scrollToProfileItem(tester, find.byKey(const Key('logout_button')));
     await tester.tap(find.byKey(const Key('logout_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout_confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.byType(MainScreen), findsNothing);

@@ -143,7 +143,9 @@ class _Header extends StatelessWidget {
     final pad = sidePadding(context);
     final theme = Theme.of(context);
     // watch: имя обновляется после редактирования профиля.
-    final firstName = context.watch<ProfileProvider>().profile.greetingName;
+    final profile = context.watch<ProfileProvider>().profile;
+    final firstName = profile.greetingName;
+    final city = profile.city.trim();
     final l = context.l10n;
 
     return Container(
@@ -168,7 +170,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                l.homeSubtitle,
+                city.isEmpty ? l.homeSubtitleNoCity : l.homeSubtitle(city),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),

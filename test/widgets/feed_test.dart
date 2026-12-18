@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:soobshi/screens/report_details_screen.dart';
-import 'package:soobshi/widgets/report_card.dart';
+import 'package:eskert/providers/profile_provider.dart';
+import 'package:eskert/screens/main_screen.dart';
+import 'package:eskert/screens/report_details_screen.dart';
+import 'package:eskert/widgets/report_card.dart';
 
 import 'test_app.dart';
 
@@ -113,5 +116,32 @@ void main() {
     await tester.tap(find.byKey(const Key('support_button')));
     await tester.pump();
     expect(find.text('Поддержали: 5'), findsOneWidget);
+  });
+
+  testWidgets('подзаголовок ленты: город из профиля', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Сообщите о проблеме в Алматы'), findsOneWidget);
+  });
+
+  testWidgets('подзаголовок ленты: другой город', (tester) async {
+    await pumpApp(tester);
+    final profile = tester
+        .element(find.byType(MainScreen))
+        .read<ProfileProvider>();
+    profile.update(profile.profile.copyWith(city: 'Астана'));
+    await tester.pump();
+    expect(find.text('Сообщите о проблеме в Астана'), findsOneWidget);
+  });
+
+  testWidgets('подзаголовок ленты: без города — нейтральный текст', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final profile = tester
+        .element(find.byType(MainScreen))
+        .read<ProfileProvider>();
+    profile.update(profile.profile.copyWith(city: '  '));
+    await tester.pump();
+    expect(find.text('Сообщите о проблеме в вашем городе'), findsOneWidget);
   });
 }

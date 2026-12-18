@@ -183,7 +183,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   key: const Key('logout_button'),
-                  onPressed: () => context.read<AuthProvider>().logout(),
+                  onPressed: () => _confirmLogout(context),
                   icon: const Icon(Icons.logout),
                   label: Text(l.logout),
                   style: OutlinedButton.styleFrom(
@@ -234,4 +234,29 @@ class _Stat extends StatelessWidget {
       ),
     );
   }
+}
+
+// Подтверждение выхода: случайное нажатие не должно разлогинивать.
+Future<void> _confirmLogout(BuildContext context) async {
+  final l = context.l10n;
+  final auth = context.read<AuthProvider>();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.logoutConfirmTitle),
+      actions: [
+        TextButton(
+          key: const Key('logout_cancel'),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.cancel),
+        ),
+        TextButton(
+          key: const Key('logout_confirm'),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.logout),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) auth.logout();
 }
